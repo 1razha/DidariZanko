@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AgriLib — Agriculture Knowledge Library</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f5f5f0;color:#1a1a1a}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+nav{background:#fff;border-bottom:0.5px solid #e0e0d8;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:100}
+.nav-logo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:500;color:#3B6D11;cursor:pointer}
+.nav-logo .leaf{width:28px;height:28px;background:#639922;border-radius:50% 0 50% 0;display:flex;align-items:center;justify-content:center}
+.nav-logo .leaf span{color:#fff;font-size:14px;font-weight:700}
+.nav-links{display:flex;align-items:center;gap:1.5rem;font-size:14px}
+.nav-links a{color:#555;transition:color 0.15s;cursor:pointer}
+.nav-links a:hover{color:#3B6D11}
+.nav-btn{background:#3B6D11;color:#fff !important;padding:7px 18px;border-radius:8px;font-size:13px;font-weight:500}
+.nav-btn:hover{background:#27500A !important}
+.nav-user{display:flex;align-items:center;gap:10px}
+.nav-avatar{width:32px;height:32px;border-radius:50%;background:#639922;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600}
+.nav-username{font-size:13px;font-weight:500;color:#3B6D11}
+.nav-logout{font-size:12px;color:#999;cursor:pointer;border:none;background:none;padding:4px 8px;border-radius:6px;transition:background .15s}
+.nav-logout:hover{background:#f0f0ec;color:#e53935}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#EAF3DE 0%,#C0DD97 60%,#97C459 100%);padding:4rem 2rem 3rem;text-align:center}
+.hero h1{font-size:2.6rem;font-weight:500;color:#173404;margin-bottom:.75rem;line-height:1.2}
+.hero p{font-size:1.05rem;color:#3B6D11;max-width:560px;margin:0 auto 2rem;line-height:1.6}
+.search-wrap{max-width:620px;margin:0 auto;background:#fff;border-radius:12px;border:0.5px solid #97C459;overflow:hidden;box-shadow:0 2px 12px rgba(63,110,17,0.12)}
+.search-tabs{display:flex;background:#f5f5f0}
+.search-tab{padding:10px 20px;font-size:13px;cursor:pointer;color:#666;border-bottom:2px solid transparent;transition:all .15s}
+.search-tab.active{color:#3B6D11;border-bottom-color:#3B6D11;background:#fff}
+.search-row{display:flex;align-items:center;padding:0 .75rem}
+.search-row input{flex:1;border:none;outline:none;padding:14px 12px;font-size:15px;background:transparent;color:#1a1a1a}
+.search-row input::placeholder{color:#aaa}
+.search-btn{background:#3B6D11;color:#fff;border:none;padding:10px 22px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:500}
+.search-btn:hover{background:#27500A}
+
+/* STATS */
+.stats{display:flex;justify-content:center;gap:3rem;padding:2rem;flex-wrap:wrap;background:#fff;border-bottom:0.5px solid #e0e0d8}
+.stat{text-align:center}
+.stat .num{font-size:2rem;font-weight:500;color:#3B6D11;min-width:80px;display:block}
+.stat .lbl{font-size:13px;color:#888;margin-top:2px}
+.stat-skeleton{display:inline-block;width:80px;height:32px;background:linear-gradient(90deg,#e0e0d8 25%,#eee 50%,#e0e0d8 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px;vertical-align:middle}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* SECTION */
+.section{max-width:1080px;margin:0 auto;padding:2.5rem 2rem}
+.section-title{font-size:1.3rem;font-weight:500;color:#1a1a1a;margin-bottom:1.5rem;display:flex;align-items:center;gap:10px}
+.section-title .dot{width:8px;height:8px;background:#639922;border-radius:50%;flex-shrink:0}
+
+/* FEATURE CARDS */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.feat-card{background:#fff;border:0.5px solid #e0e0d8;border-radius:12px;padding:1.25rem;cursor:pointer;transition:border-color .15s}
+.feat-card:hover{border-color:#97C459}
+.feat-icon{width:40px;height:40px;border-radius:8px;background:#EAF3DE;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.feat-card h3{font-size:14px;font-weight:500;margin-bottom:6px}
+.feat-card p{font-size:12px;color:#777;line-height:1.5}
+
+/* BOOK GRID */
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}
+.book-card{cursor:pointer;transition:transform .15s}
+.book-card:hover{transform:translateY(-2px)}
+.book-cover{aspect-ratio:3/4;border-radius:8px;overflow:hidden;margin-bottom:8px;border:0.5px solid #e0e0d8}
+.book-card h4{font-size:11px;font-weight:500;line-height:1.4;color:#1a1a1a}
+.book-card span{font-size:10px;color:#888}
+.book-badge{display:inline-block;font-size:9px;padding:2px 6px;border-radius:10px;background:#EAF3DE;color:#3B6D11;margin-top:3px}
+.no-results{text-align:center;padding:2rem;color:#999;font-size:14px;grid-column:1/-1}
+
+/* SEARCH RESULTS HEADER */
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.results-header .results-count{font-size:13px;color:#666}
+.results-header button{font-size:12px;color:#3B6D11;background:none;border:none;cursor:pointer}
+
+/* PROBLEM SOLVER */
+.problem-section{background:#fff;border:0.5px solid #e0e0d8;border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.problem-section h2{font-size:1.1rem;font-weight:500;margin-bottom:1rem}
+.problem-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem}
+.problem-tag{background:#EAF3DE;color:#27500A;padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;border:0.5px solid #C0DD97;transition:background .15s}
+.problem-tag:hover{background:#C0DD97}
+.problem-ask{display:flex;gap:10px;margin-bottom:1rem}
+.problem-ask input{flex:1;border:0.5px solid #ccc;border-radius:8px;padding:10px 14px;font-size:13px;background:#f9f9f6;color:#1a1a1a;outline:none}
+.problem-ask input:focus{border-color:#3B6D11}
+.problem-ask button{background:#3B6D11;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:13px;cursor:pointer;white-space:nowrap}
+.problem-ask button:hover{background:#27500A}
+.problem-ask button:disabled{background:#9ab878;cursor:not-allowed}
+.problems-list{border-top:0.5px solid #e0e0d8;padding-top:1rem;margin-top:0.5rem}
+.problems-list h3{font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.75rem}
+.problem-item{padding:10px 0;border-bottom:0.5px solid #f0f0e8;cursor:pointer}
+.problem-item:last-child{border-bottom:none}
+.problem-item:hover .pi-title{color:#3B6D11}
+.pi-title{font-size:13px;font-weight:500;margin-bottom:4px;transition:color .15s}
+.pi-meta{display:flex;gap:10px;align-items:center}
+.pi-tag{font-size:10px;padding:2px 8px;border-radius:10px;background:#EAF3DE;color:#3B6D11}
+.pi-status{font-size:10px;padding:2px 8px;border-radius:10px}
+.pi-status.open{background:#FFF3CD;color:#856404}
+.pi-status.answered{background:#D1EDCC;color:#155724}
+.pi-status.closed{background:#e0e0d8;color:#666}
+.pi-date{font-size:10px;color:#bbb;margin-left:auto}
+
+/* UPLOAD */
+.upload-area{border:1.5px dashed #97C459;border-radius:12px;padding:2.5rem;text-align:center;background:#EAF3DE;cursor:pointer;transition:background .15s}
+.upload-area:hover{background:#C0DD97}
+.upload-area .u-icon{font-size:36px;margin-bottom:12px}
+.upload-area h3{font-size:15px;font-weight:500;color:#27500A;margin-bottom:6px}
+.upload-area p{font-size:13px;color:#3B6D11}
+.upload-formats{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.fmt-badge{background:#fff;border:0.5px solid #97C459;color:#3B6D11;padding:4px 10px;border-radius:20px;font-size:11px}
+
+/* INFO CARDS */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.info-card{background:#fff;border:0.5px solid #e0e0d8;border-radius:12px;padding:1.25rem;border-left:3px solid #639922;cursor:pointer;transition:border-color .15s}
+.info-card:hover{border-color:#97C459}
+.info-card h3{font-size:13px;font-weight:500;color:#27500A;margin-bottom:8px}
+.info-card p{font-size:12px;color:#777;line-height:1.6}
+
+/* CATEGORIES */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.cat-card{background:#fff;border:0.5px solid #e0e0d8;border-radius:12px;padding:1rem;text-align:center;cursor:pointer;transition:all .15s}
+.cat-card:hover{border-color:#97C459;background:#EAF3DE}
+.cat-card .icon{font-size:24px;margin-bottom:8px}
+.cat-card .cat-name{font-size:13px;font-weight:500;margin-bottom:4px}
+.cat-card .cat-count{font-size:11px;color:#888}
+.cat-skeleton{background:linear-gradient(90deg,#e0e0d8 25%,#eee 50%,#e0e0d8 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:12px;height:100px}
+
+/* LOAD MORE */
+.load-more-btn{background:transparent;border:0.5px solid #ccc;color:#666;padding:10px 28px;border-radius:8px;font-size:13px;cursor:pointer;display:block;margin:1.5rem auto 0;transition:all .15s}
+.load-more-btn:hover{border-color:#97C459;color:#3B6D11}
+.load-more-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:16px;padding:2rem;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;transform:translateY(10px);transition:transform .2s;box-shadow:0 8px 40px rgba(0,0,0,0.18)}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-wide{max-width:560px}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.modal-header h2{font-size:1.1rem;font-weight:500}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:#999;line-height:1;padding:4px}
+.modal-close:hover{color:#1a1a1a}
+.modal-tabs{display:flex;border-bottom:0.5px solid #e0e0d8;margin-bottom:1.5rem}
+.modal-tab{padding:8px 20px;font-size:14px;cursor:pointer;color:#888;border-bottom:2px solid transparent;transition:all .15s;margin-bottom:-0.5px}
+.modal-tab.active{color:#3B6D11;border-bottom-color:#3B6D11}
+
+/* FORMS */
+.form-group{margin-bottom:1rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:12px;font-weight:500;color:#555;margin-bottom:5px}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;border:0.5px solid #ccc;border-radius:8px;padding:10px 12px;font-size:13px;color:#1a1a1a;background:#f9f9f6;outline:none;transition:border-color .15s;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:#3B6D11;background:#fff}
+textarea{min-height:80px;resize:vertical}
+.form-error{font-size:11px;color:#e53935;margin-top:4px}
+.submit-btn{width:100%;background:#3B6D11;color:#fff;border:none;padding:11px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s;margin-top:.5rem}
+.submit-btn:hover{background:#27500A}
+.submit-btn:disabled{background:#9ab878;cursor:not-allowed}
+.form-footer{text-align:center;margin-top:1rem;font-size:13px;color:#888}
+.form-footer a{color:#3B6D11;cursor:pointer;font-weight:500}
+.form-footer a:hover{text-decoration:underline}
+
+/* BOOK DETAIL MODAL */
+.book-detail{display:grid;grid-template-columns:100px 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.book-cover-lg{aspect-ratio:3/4;border-radius:8px;overflow:hidden;border:0.5px solid #e0e0d8}
+.book-meta{display:flex;flex-direction:column;gap:6px}
+.book-title-lg{font-size:1.1rem;font-weight:500;line-height:1.3}
+.book-author-lg{font-size:13px;color:#666}
+.book-desc{font-size:13px;color:#555;line-height:1.6;margin-bottom:1rem}
+.book-tags-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.tag-pill{font-size:11px;padding:3px 10px;border-radius:12px;background:#EAF3DE;color:#3B6D11;border:0.5px solid #C0DD97}
+.book-actions{display:flex;gap:10px}
+.action-btn{flex:1;padding:10px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:500;border:none;transition:background .15s}
+.action-btn.primary{background:#3B6D11;color:#fff}
+.action-btn.primary:hover{background:#27500A}
+.action-btn.secondary{background:#EAF3DE;color:#27500A;border:0.5px solid #C0DD97}
+.action-btn.secondary:hover{background:#C0DD97}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{background:#fff;border:0.5px solid #e0e0d8;border-radius:10px;padding:12px 16px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,0.12);display:flex;align-items:center;gap:10px;max-width:320px;transform:translateX(120%);transition:transform .3s;border-left:3px solid #639922}
+.toast.show{transform:translateX(0)}
+.toast.error{border-left-color:#e53935}
+.toast.success{border-left-color:#639922}
+.toast-icon{font-size:16px;flex-shrink:0}
+
+/* LOADING SPINNER */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #e0e0d8;border-top-color:#639922;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+.spinner-lg{width:32px;height:32px;border-width:3px;margin:2rem auto;display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* FOOTER */
+footer{background:#fff;border-top:0.5px solid #e0e0d8;padding:2rem;margin-top:3rem}
+.footer-inner{max-width:1080px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2rem}
+.footer-brand p{font-size:12px;color:#888;margin-top:8px;max-width:220px;line-height:1.6}
+.footer-col h4{font-size:13px;font-weight:500;margin-bottom:10px}
+.footer-col ul{list-style:none}
+.footer-col li{margin-bottom:7px}
+.footer-col li a{font-size:12px;color:#777}
+.footer-col li a:hover{color:#3B6D11}
+.footer-bottom{border-top:0.5px solid #e0e0d8;margin-top:1.5rem;padding-top:1rem;font-size:11px;color:#aaa;text-align:center}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .hero h1{font-size:1.8rem}
+  .stats{gap:1.5rem}
+  nav{padding:0 1rem}
+  .nav-links{gap:1rem}
+  .nav-links a:not(.nav-btn):not(.nav-logout){display:none}
+  .book-detail{grid-template-columns:80px 1fr}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo" onclick="resetView()">
+    <div class="leaf"><span>A</span></div>
+    AgriLib
+  </div>
+  <div class="nav-links">
+    <a onclick="scrollTo('categories')">Browse</a>
+    <a onclick="openUploadModal()">Upload</a>
+    <a onclick="scrollTo('info')">Topics</a>
+    <a onclick="scrollTo('problem-solver')">Problem Solver</a>
+    <!-- Auth: logged-out -->
+    <span id="nav-auth-out">
+      <a class="nav-btn" onclick="openAuthModal('login')">Sign In</a>
+    </span>
+    <!-- Auth: logged-in -->
+    <span id="nav-auth-in" style="display:none" class="nav-user">
+      <div class="nav-avatar" id="nav-avatar">?</div>
+      <span class="nav-username" id="nav-username"></span>
+      <button class="nav-logout" onclick="logout()">Sign out</button>
+    </span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Your gateway to agricultural knowledge</h1>
+  <p>Access thousands of farming books, research papers, and documents. Get expert solutions to your agricultural challenges — all in one place.</p>
+  <div class="search-wrap">
+    <div class="search-tabs">
+      <div class="search-tab active" data-placeholder="Search books, authors, topics…" onclick="switchTab(this)">Books</div>
+      <div class="search-tab" data-placeholder="Search by crop, disease, pest…" onclick="switchTab(this)">Full-Text</div>
+      <div class="search-tab" data-placeholder="Describe your farming problem…" onclick="switchTab(this)">Problems</div>
+    </div>
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="Search books, authors, topics…" onkeydown="if(event.key==='Enter')doSearch()"/>
+      <button class="search-btn" onclick="doSearch()">Search</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><span class="num" id="stat-books"><span class="stat-skeleton"></span></span><div class="lbl">Books in Library</div></div>
+  <div class="stat"><span class="num" id="stat-problems"><span class="stat-skeleton"></span></span><div class="lbl">Problems Solved</div></div>
+  <div class="stat"><span class="num" id="stat-categories"><span class="stat-skeleton"></span></span><div class="lbl">Crop Categories</div></div>
+  <div class="stat"><span class="num">120,000+</span><div class="lbl">Research Articles</div></div>
+</div>
+
+<!-- FEATURES -->
+<div class="section">
+  <div class="section-title"><div class="dot"></div> What you can do on AgriLib</div>
+  <div class="features-grid">
+    <div class="feat-card" onclick="scrollTo('problem-solver')">
+      <div class="feat-icon">🌿</div>
+      <h3>Solve Crop Problems</h3>
+      <p>Describe your farming issue and get expert-backed solutions instantly.</p>
+    </div>
+    <div class="feat-card" onclick="openUploadModal()">
+      <div class="feat-icon">📤</div>
+      <h3>Upload Documents</h3>
+      <p>Share your manuals, research, and guides with the farming community.</p>
+    </div>
+    <div class="feat-card" onclick="scrollTo('books-section')">
+      <div class="feat-icon">📄</div>
+      <h3>Popular Books</h3>
+      <p>Browse the most downloaded books across all farming categories.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📚</div>
+      <h3>Curated Booklists</h3>
+      <p>Expert-curated reading lists for every type of farmer and researcher.</p>
+    </div>
+    <div class="feat-card" onclick="scrollTo('problem-solver')">
+      <div class="feat-icon">🤝</div>
+      <h3>Community Hub</h3>
+      <p>Connect with agronomists, researchers, and farmers worldwide.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📱</div>
+      <h3>Read Offline</h3>
+      <p>Download books and docs for field use without internet access.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM SOLVER -->
+<div class="section" id="problem-solver" style="padding-top:0">
+  <div class="section-title"><div class="dot"></div> Ask about a farming problem</div>
+  <div class="problem-section">
+    <h2>Common problem categories</h2>
+    <div class="problem-tags">
+      <span class="problem-tag" onclick="fillProblem('pest control')">🐛 Pest control</span>
+      <span class="problem-tag" onclick="fillProblem('soil health')">🌱 Soil health</span>
+      <span class="problem-tag" onclick="fillProblem('irrigation methods')">💧 Irrigation</span>
+      <span class="problem-tag" onclick="fillProblem('plant diseases')">🍂 Plant diseases</span>
+      <span class="problem-tag" onclick="fillProblem('fertilizers and nutrients')">⚗️ Fertilizers</span>
+      <span class="problem-tag" onclick="fillProblem('crop rotation strategies')">🔄 Crop rotation</span>
+      <span class="problem-tag" onclick="fillProblem('harvest optimization')">🌾 Harvesting</span>
+      <span class="problem-tag" onclick="fillProblem('climate adaptation for farming')">☁️ Climate adaptation</span>
+      <span class="problem-tag" onclick="fillProblem('organic farming methods')">♻️ Organic farming</span>
+      <span class="problem-tag" onclick="fillProblem('livestock management')">🐄 Livestock</span>
+    </div>
+    <div class="problem-ask">
+      <input type="text" id="problemInput" placeholder="Describe your farming problem, e.g. 'My tomato leaves are turning yellow…'" />
+      <button id="problemSubmitBtn" onclick="submitProblem()">Submit</button>
+    </div>
+    <div class="problems-list">
+      <h3>Recent open problems</h3>
+      <div id="problemsList"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- POPULAR BOOKS -->
+<div class="section" id="books-section" style="padding-top:0">
+  <div class="section-title" style="justify-content:space-between">
+    <span style="display:flex;align-items:center;gap:10px"><div class="dot"></div> <span id="books-title">Most popular books</span></span>
+    <span id="search-clear" style="display:none"><button onclick="resetView()" style="font-size:12px;color:#3B6D11;background:none;border:none;cursor:pointer">← Back to all books</button></span>
+  </div>
+  <div id="booksStatusBar" style="display:none" class="results-header">
+    <span class="results-count" id="booksCount"></span>
+  </div>
+  <div class="book-grid" id="bookGrid"><div class="spinner-lg spinner"></div></div>
+  <button class="load-more-btn" id="loadMoreBtn" onclick="loadMoreBooks()" style="display:none">Load more</button>
+</div>
+
+<!-- UPLOAD TRIGGER AREA -->
+<div class="section" id="upload" style="padding-top:0">
+  <div class="section-title"><div class="dot"></div> Upload a book or document</div>
+  <div class="upload-area" onclick="openUploadModal()">
+    <div class="u-icon">📤</div>
+    <h3>Drag &amp; drop or click to upload</h3>
+    <p>Share your agricultural knowledge with the community</p>
+    <div class="upload-formats">
+      <span class="fmt-badge">PDF</span>
+      <span class="fmt-badge">EPUB</span>
+      <span class="fmt-badge">DOCX</span>
+      <span class="fmt-badge">DJVU</span>
+      <span class="fmt-badge">TXT</span>
+      <span class="fmt-badge">MOBI</span>
+    </div>
+  </div>
+</div>
+
+<!-- INFO HUB -->
+<div class="section" id="info" style="padding-top:0">
+  <div class="section-title"><div class="dot"></div> Agriculture information hub</div>
+  <div class="info-grid">
+    <div class="info-card" onclick="filterByCategory('soil-science')">
+      <h3>🌱 Soil Science</h3>
+      <p>Learn about soil composition, pH management, organic matter, and sustainable land use practices.</p>
+    </div>
+    <div class="info-card" onclick="filterByCategory('agri-engineering')">
+      <h3>💧 Water Management</h3>
+      <p>Drip irrigation, water conservation, rainwater harvesting, and drought-resistant farming techniques.</p>
+    </div>
+    <div class="info-card" onclick="filterByCategory('crop-farming')">
+      <h3>🐛 Pest &amp; Disease</h3>
+      <p>Integrated pest management, biological controls, and disease-resistant crop varieties.</p>
+    </div>
+    <div class="info-card" onclick="filterByCategory('agri-engineering')">
+      <h3>📡 Precision Farming</h3>
+      <p>GPS mapping, drone monitoring, IoT sensors, and data-driven crop management systems.</p>
+    </div>
+    <div class="info-card" onclick="filterByCategory('organic-farming')">
+      <h3>♻️ Sustainable Farming</h3>
+      <p>Agroforestry, permaculture, cover cropping, and reducing chemical dependency in modern farms.</p>
+    </div>
+    <div class="info-card" onclick="filterByCategory('agronomy')">
+      <h3>🧬 Crop Genetics</h3>
+      <p>Seed selection, hybrid varieties, GMO research, and breeding programs for higher yield crops.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="section" id="categories" style="padding-top:0">
+  <div class="section-title"><div class="dot"></div> Browse by category</div>
+  <div class="cat-grid" id="catGrid">
+    <!-- skeleton -->
+    <div class="cat-skeleton"></div><div class="cat-skeleton"></div>
+    <div class="cat-skeleton"></div><div class="cat-skeleton"></div>
+    <div class="cat-skeleton"></div><div class="cat-skeleton"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500;color:#3B6D11">
+        <div style="width:32px;height:32px;background:#639922;border-radius:50% 0 50% 0;display:inline-flex;align-items:center;justify-content:center;">
+          <span style="color:#fff;font-size:14px;font-weight:700">A</span>
+        </div>
+        AgriLib
+      </div>
+      <p>Your gateway to agricultural knowledge and science. Accessible for every farmer, researcher, and student.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a onclick="scrollTo('books-section')">Most Popular</a></li>
+        <li><a onclick="scrollTo('categories')">All Categories</a></li>
+        <li><a onclick="scrollTo('problem-solver')">Problem Solver</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contribute</h4>
+      <ul>
+        <li><a onclick="openUploadModal()">Upload a Book</a></li>
+        <li><a onclick="openUploadModal()">Submit Documents</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <ul>
+        <li><a onclick="openAuthModal('login')">Sign In</a></li>
+        <li><a onclick="openAuthModal('register')">Create Account</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 AgriLib — Agriculture Knowledge Library. Supporting farmers and researchers worldwide since 2024.</div>
+</footer>
+
+<!-- ═══ AUTH MODAL ═══ -->
+<div class="modal-overlay" id="authModal" onclick="closeModal(event,'authModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="authModalTitle">Welcome back</h2>
+      <button class="modal-close" onclick="closeModalById('authModal')">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <div class="modal-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</div>
+      <div class="modal-tab" id="tabRegister" onclick="switchAuthTab('register')">Create Account</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <div class="form-error" id="loginError"></div>
+      <button class="submit-btn" id="loginBtn" onclick="doLogin()">Sign In</button>
+      <div class="form-footer">Don't have an account? <a onclick="switchAuthTab('register')">Create one</a></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" style="display:none">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="regUsername" placeholder="farmerjohn"/>
+        </div>
+        <div class="form-group">
+          <label>Full name</label>
+          <input type="text" id="regFullName" placeholder="John Farmer"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" id="regEmail" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password <span style="color:#bbb;font-weight:400">(min 6 characters)</span></label>
+        <input type="password" id="regPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')doRegister()"/>
+      </div>
+      <div class="form-error" id="registerError"></div>
+      <button class="submit-btn" id="registerBtn" onclick="doRegister()">Create Account</button>
+      <div class="form-footer">Already have an account? <a onclick="switchAuthTab('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ UPLOAD MODAL ═══ -->
+<div class="modal-overlay" id="uploadModal" onclick="closeModal(event,'uploadModal')">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h2>Upload a Book or Document</h2>
+      <button class="modal-close" onclick="closeModalById('uploadModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Title *</label>
+      <input type="text" id="upTitle" placeholder="e.g. Modern Crop Science"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Author *</label>
+        <input type="text" id="upAuthor" placeholder="e.g. J. Harrison"/>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="upCategory"></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Publish Year</label>
+        <input type="number" id="upYear" placeholder="2024" min="1900" max="2030"/>
+      </div>
+      <div class="form-group">
+        <label>Language</label>
+        <select id="upLanguage">
+          <option value="English">English</option>
+          <option value="Arabic">Arabic</option>
+          <option value="Kurdish">Kurdish</option>
+          <option value="French">French</option>
+          <option value="Spanish">Spanish</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="upDescription" placeholder="Brief summary of the book…"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Tags <span style="color:#bbb;font-weight:400">(comma-separated)</span></label>
+      <input type="text" id="upTags" placeholder="e.g. irrigation, soil, crops"/>
+    </div>
+    <div class="form-group">
+      <label>File <span style="color:#bbb;font-weight:400">(PDF, EPUB, DOCX, DJVU, TXT, MOBI)</span></label>
+      <input type="file" id="upFile" accept=".pdf,.epub,.docx,.djvu,.txt,.mobi" style="background:#fff"/>
+    </div>
+    <div class="form-error" id="uploadError"></div>
+    <button class="submit-btn" id="uploadBtn" onclick="doUpload()">Upload Book</button>
+  </div>
+</div>
+
+<!-- ═══ BOOK DETAIL MODAL ═══ -->
+<div class="modal-overlay" id="bookModal" onclick="closeModal(event,'bookModal')">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h2>Book Details</h2>
+      <button class="modal-close" onclick="closeModalById('bookModal')">✕</button>
+    </div>
+    <div id="bookModalContent"><div class="spinner-lg spinner"></div></div>
+  </div>
+</div>
+
+<!-- ═══ TOAST CONTAINER ═══ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CONFIG
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const API = '';
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AUTH STATE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let authToken = localStorage.getItem('agrilib_token');
+let authUser  = JSON.parse(localStorage.getItem('agrilib_user') || 'null');
+
+function updateNavAuth() {
+  const out = document.getElementById('nav-auth-out');
+  const inn = document.getElementById('nav-auth-in');
+  if (authUser) {
+    out.style.display = 'none';
+    inn.style.display = 'flex';
+    document.getElementById('nav-username').textContent = authUser.username || authUser.full_name || 'User';
+    document.getElementById('nav-avatar').textContent   = (authUser.username || 'U')[0].toUpperCase();
+  } else {
+    out.style.display = '';
+    inn.style.display = 'none';
+  }
+}
+
+function logout() {
+  authToken = null;
+  authUser  = null;
+  localStorage.removeItem('agrilib_token');
+  localStorage.removeItem('agrilib_user');
+  updateNavAuth();
+  toast('Signed out successfully', 'success');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// API HELPERS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function apiFetch(path, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+  if (opts.json) {
+    headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(opts.json);
+    delete opts.json;
+  }
+  const res = await fetch(API + path, { ...opts, headers });
+  const data = await res.json().catch(() => ({
+    success: false,
+    message: res.status === 413 ? 'File is too large. Maximum upload size is 50 MB.' : 'Server returned an invalid response.',
+    data: null
+  }));
+  if (res.status === 401) {
+    authToken = null;
+    authUser = null;
+    localStorage.removeItem('agrilib_token');
+    localStorage.removeItem('agrilib_user');
+    updateNavAuth();
+  }
+  return { ok: res.ok, status: res.status, data };
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// STATS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function loadStats() {
+  try {
+    const [booksRes, problemsRes, catsRes] = await Promise.all([
+      apiFetch('/api/books?per_page=1'),
+      apiFetch('/api/problems?per_page=1'),
+      apiFetch('/api/categories'),
+    ]);
+    if (booksRes.ok)    setStatNum('stat-books',      booksRes.data.data.total);
+    if (problemsRes.ok) setStatNum('stat-problems',   problemsRes.data.data.total);
+    if (catsRes.ok)     setStatNum('stat-categories', catsRes.data.data.length);
+  } catch(e) {
+    ['stat-books','stat-problems','stat-categories'].forEach(id => {
+      document.getElementById(id).textContent = '—';
+    });
+  }
+}
+
+function setStatNum(id, n) {
+  const el = document.getElementById(id);
+  el.textContent = n >= 1000 ? (n/1000).toFixed(1).replace('.0','') + 'k+' : n + '+';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CATEGORIES
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let allCategories = [];
+
+async function loadCategories() {
+  const res = await apiFetch('/api/categories');
+  if (!res.ok) return;
+  allCategories = res.data.data;
+  renderCategories(allCategories);
+  populateCategorySelect();
+}
+
+function renderCategories(cats) {
+  const grid = document.getElementById('catGrid');
+  grid.innerHTML = cats.map(c => `
+    <div class="cat-card" onclick="filterByCategory('${c.slug}')">
+      <div class="icon">${c.icon || '📁'}</div>
+      <div class="cat-name">${c.name}</div>
+      <div class="cat-count">${c.book_count.toLocaleString()} books</div>
+    </div>
+  `).join('');
+}
+
+function populateCategorySelect() {
+  const sel = document.getElementById('upCategory');
+  sel.innerHTML = '<option value="">— Select category —</option>' +
+    allCategories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// BOOKS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const COVER_PALETTES = [
+  {bg:'#EAF3DE',color:'#173404'},{bg:'#E1F5EE',color:'#04342C'},
+  {bg:'#FAEEDA',color:'#412402'},{bg:'#E6F1FB',color:'#042C53'},
+  {bg:'#FAECE7',color:'#4A1B0C'},{bg:'#F0EAF8',color:'#2D0456'},
+];
+
+let bookPage = 1;
+let bookTotal = 0;
+let bookFilter = {}; // {category, sort, search}
+let isSearchMode = false;
+
+async function loadFeaturedBooks() {
+  const grid = document.getElementById('bookGrid');
+  grid.innerHTML = '<div class="spinner-lg spinner"></div>';
+
+  const res = await apiFetch('/api/books/featured');
+  if (!res.ok || !res.data.data.length) {
+    // fallback to popular
+    return loadMoreBooks(true);
+  }
+  renderBooks(res.data.data, false);
+  document.getElementById('loadMoreBtn').style.display = 'block';
+}
+
+async function loadMoreBooks(reset = false) {
+  const btn = document.getElementById('loadMoreBtn');
+  if (reset) {
+    bookPage = 1;
+    bookFilter = {};
+    isSearchMode = false;
+    document.getElementById('books-title').textContent = 'Most popular books';
+    document.getElementById('search-clear').style.display = 'none';
+    document.getElementById('booksStatusBar').style.display = 'none';
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Loading…';
+
+  const params = new URLSearchParams({
+    page: bookPage,
+    per_page: 10,
+    sort: bookFilter.sort || 'popular',
+    ...(bookFilter.category ? {category: bookFilter.category} : {}),
+  });
+
+  const res = await apiFetch('/api/books?' + params);
+  btn.disabled = false;
+  btn.textContent = 'Load more';
+  if (!res.ok) { toast('Failed to load books', 'error'); return; }
+
+  const { books, total, pages } = res.data.data;
+  bookTotal = total;
+  renderBooks(books, bookPage > 1);
+  btn.style.display = bookPage < pages ? 'block' : 'none';
+  bookPage++;
+}
+
+function renderBooks(books, append = false) {
+  const grid = document.getElementById('bookGrid');
+  if (!append) grid.innerHTML = '';
+
+  if (!books.length && !append) {
+    grid.innerHTML = '<div class="no-results">No books found.</div>';
+    return;
+  }
+
+  books.forEach((b, i) => {
+    const pal = COVER_PALETTES[(i + bookPage * 10) % COVER_PALETTES.length];
+    const card = document.createElement('div');
+    card.className = 'book-card';
+    card.innerHTML = `
+      <div class="book-cover">
+        <div style="width:100%;height:100%;background:${pal.bg};display:flex;flex-direction:column;justify-content:space-between;padding:10px 8px;">
+          <span style="font-size:9px;color:${pal.color};opacity:.6;text-transform:uppercase;letter-spacing:.05em">${b.file_format || 'PDF'}</span>
+          <p style="font-size:11px;font-weight:500;color:${pal.color};line-height:1.3">${b.title}</p>
+        </div>
+      </div>
+      <h4>${b.title}</h4>
+      <span>${b.author}</span>
+      ${b.category_name ? `<div class="book-badge">${b.category_name}</div>` : ''}
+    `;
+    card.onclick = () => openBookModal(b.id);
+    grid.appendChild(card);
+  });
+}
+
+async function filterByCategory(slug) {
+  bookPage = 1;
+  bookFilter = { category: slug };
+  isSearchMode = false;
+  const cat = allCategories.find(c => c.slug === slug);
+  document.getElementById('books-title').textContent = cat ? cat.name + ' Books' : 'Books';
+  document.getElementById('search-clear').style.display = 'inline';
+  document.getElementById('booksStatusBar').style.display = 'none';
+  document.getElementById('bookGrid').innerHTML = '<div class="spinner-lg spinner"></div>';
+  document.getElementById('loadMoreBtn').style.display = 'none';
+  scrollTo('books-section');
+
+  const params = new URLSearchParams({ page: 1, per_page: 10, sort: 'popular', category: slug });
+  const res = await apiFetch('/api/books?' + params);
+  if (!res.ok) { toast('Failed to load books', 'error'); return; }
+  const { books, total, pages } = res.data.data;
+  bookTotal = total;
+  renderBooks(books, false);
+  const btn = document.getElementById('loadMoreBtn');
+  btn.style.display = pages > 1 ? 'block' : 'none';
+  bookPage = 2;
+  showBooksCount(total, cat ? cat.name : 'category');
+}
+
+function showBooksCount(total, label) {
+  const bar = document.getElementById('booksStatusBar');
+  document.getElementById('booksCount').textContent = `${total} books in ${label}`;
+  bar.style.display = 'flex';
+}
+
+function resetView() {
+  isSearchMode = false;
+  document.getElementById('bookGrid').innerHTML = '<div class="spinner-lg spinner"></div>';
+  document.getElementById('loadMoreBtn').style.display = 'none';
+  loadFeaturedBooks();
+  scrollTo('books-section');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SEARCH
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let activeSearchTab = 'Books';
+
+function switchTab(el) {
+  document.querySelectorAll('.search-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  activeSearchTab = el.textContent;
+  document.getElementById('searchInput').placeholder = el.dataset.placeholder;
+}
+
+async function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+
+  if (activeSearchTab === 'Problems') {
+    scrollTo('problem-solver');
+    document.getElementById('problemInput').value = q;
+    return;
+  }
+
+  document.getElementById('bookGrid').innerHTML = '<div class="spinner-lg spinner"></div>';
+  document.getElementById('loadMoreBtn').style.display = 'none';
+  document.getElementById('books-title').textContent = `Results for "${q}"`;
+  document.getElementById('search-clear').style.display = 'inline';
+  document.getElementById('booksStatusBar').style.display = 'none';
+  scrollTo('books-section');
+  isSearchMode = true;
+
+  const res = await apiFetch('/api/books/search?q=' + encodeURIComponent(q));
+  if (!res.ok) { toast('Search failed', 'error'); return; }
+  const { results, count } = res.data.data;
+  renderBooks(results, false);
+  document.getElementById('booksStatusBar').style.display = 'flex';
+  document.getElementById('booksCount').textContent = `${count} result${count !== 1 ? 's' : ''} for "${q}"`;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// BOOK DETAIL MODAL
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function openBookModal(id) {
+  openModalById('bookModal');
+  document.getElementById('bookModalContent').innerHTML = '<div class="spinner-lg spinner"></div>';
+
+  const res = await apiFetch('/api/books/' + id);
+  if (!res.ok) {
+    document.getElementById('bookModalContent').innerHTML = '<p style="color:#e53935;text-align:center">Failed to load book.</p>';
+    return;
+  }
+  const b = res.data.data;
+  const pal = COVER_PALETTES[id % COVER_PALETTES.length];
+  const stars = b.avg_rating ? '★'.repeat(Math.round(b.avg_rating)) + '☆'.repeat(5 - Math.round(b.avg_rating)) : '—';
+  const tags = (b.tags || '').split(',').filter(Boolean);
+
+  document.getElementById('bookModalContent').innerHTML = `
+    <div class="book-detail">
+      <div class="book-cover-lg">
+        <div style="width:100%;height:100%;background:${pal.bg};display:flex;flex-direction:column;justify-content:flex-end;padding:10px 8px;">
+          <p style="font-size:10px;font-weight:500;color:${pal.color};line-height:1.3">${b.title}</p>
+        </div>
+      </div>
+      <div class="book-meta">
+        <div class="book-title-lg">${b.title}</div>
+        <div class="book-author-lg">by ${b.author}</div>
+        ${b.category_name ? `<div class="book-badge" style="width:fit-content">${b.category_name}</div>` : ''}
+        <div style="font-size:12px;color:#888">
+          ${b.publish_year ? `${b.publish_year} · ` : ''}${b.file_format || 'PDF'}${b.pages ? ` · ${b.pages} pages` : ''}
+        </div>
+        <div style="font-size:13px;color:#f59e0b">${stars} <span style="color:#bbb;font-size:11px">(${b.review_count || 0} reviews)</span></div>
+        <div style="font-size:12px;color:#999">📥 ${b.download_count} downloads · 👁 ${b.view_count} views</div>
+      </div>
+    </div>
+    ${b.description ? `<p class="book-desc">${b.description}</p>` : ''}
+    ${tags.length ? `<div class="book-tags-row">${tags.map(t => `<span class="tag-pill">${t.trim()}</span>`).join('')}</div>` : ''}
+    <div class="book-actions">
+      ${b.file_path
+        ? `<button class="action-btn primary" onclick="downloadBook(${b.id})">📥 Download</button>`
+        : `<button class="action-btn primary" style="opacity:.5;cursor:not-allowed" disabled>No file available</button>`}
+      <button class="action-btn secondary" onclick="bookmarkBook(${b.id})">🔖 Bookmark</button>
+    </div>
+  `;
+}
+
+async function downloadBook(id) {
+  if (!authToken) { openAuthModal('login'); toast('Please sign in to download', 'error'); return; }
+  const session = await apiFetch('/api/auth/me');
+  if (!session.ok) {
+    openAuthModal('login');
+    toast('Please sign in again to download', 'error');
+    return;
+  }
+  window.open(`${API}/api/books/${id}/download?token=${authToken}`, '_blank');
+}
+
+async function bookmarkBook(id) {
+  if (!authToken) { openAuthModal('login'); toast('Please sign in to bookmark', 'error'); return; }
+  const res = await apiFetch('/api/bookmarks/' + id, { method: 'POST' });
+  toast(res.ok ? 'Bookmarked!' : (res.data.message || 'Already bookmarked'), res.ok ? 'success' : 'error');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PROBLEMS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function loadProblems() {
+  const res = await apiFetch('/api/problems?status=open&per_page=5');
+  const container = document.getElementById('problemsList');
+  if (!res.ok) { container.innerHTML = '<p style="font-size:13px;color:#bbb">Could not load problems.</p>'; return; }
+
+  const { problems } = res.data.data;
+  if (!problems.length) { container.innerHTML = '<p style="font-size:13px;color:#bbb">No open problems yet. Be the first to ask!</p>'; return; }
+
+  container.innerHTML = problems.map(p => `
+    <div class="problem-item">
+      <div class="pi-title">${p.title}</div>
+      <div class="pi-meta">
+        ${p.category ? `<span class="pi-tag">${p.category}</span>` : ''}
+        ${p.crop_type ? `<span class="pi-tag">🌿 ${p.crop_type}</span>` : ''}
+        <span class="pi-status ${p.status}">${p.status}</span>
+        <span class="pi-date">${timeAgo(p.created_at)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function submitProblem() {
+  if (!authToken) { openAuthModal('login'); toast('Please sign in to submit a problem', 'error'); return; }
+
+  const input = document.getElementById('problemInput');
+  const title = input.value.trim();
+  if (!title) { toast('Please describe your problem first', 'error'); return; }
+
+  const btn = document.getElementById('problemSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+
+  const res = await apiFetch('/api/problems', {
+    method: 'POST',
+    json: { title, description: title, category: 'other' }
+  });
+
+  btn.disabled = false;
+  btn.textContent = 'Submit';
+
+  if (res.ok) {
+    input.value = '';
+    toast('Problem submitted! Community will respond soon.', 'success');
+    loadProblems();
+  } else {
+    toast(res.data.message || 'Failed to submit problem', 'error');
+  }
+}
+
+function fillProblem(topic) {
+  document.getElementById('problemInput').value = topic;
+  document.getElementById('problemInput').focus();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// UPLOAD
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function openUploadModal() {
+  if (!authToken) { openAuthModal('login'); toast('Please sign in to upload', 'error'); return; }
+  openModalById('uploadModal');
+}
+
+async function doUpload() {
+  const title  = document.getElementById('upTitle').value.trim();
+  const author = document.getElementById('upAuthor').value.trim();
+  const errEl  = document.getElementById('uploadError');
+  errEl.textContent = '';
+
+  if (!title || !author) { errEl.textContent = 'Title and author are required.'; return; }
+
+  const fd = new FormData();
+  fd.append('title',       title);
+  fd.append('author',      author);
+  fd.append('description', document.getElementById('upDescription').value.trim());
+  fd.append('category_id', document.getElementById('upCategory').value);
+  fd.append('publish_year',document.getElementById('upYear').value);
+  fd.append('language',    document.getElementById('upLanguage').value);
+  fd.append('tags',        document.getElementById('upTags').value);
+  const file = document.getElementById('upFile').files[0];
+  if (file && file.size > 50 * 1024 * 1024) {
+    errEl.textContent = 'File is too large. Maximum upload size is 50 MB.';
+    return;
+  }
+  if (file) fd.append('file', file);
+
+  const btn = document.getElementById('uploadBtn');
+  btn.disabled = true;
+  btn.textContent = 'Uploading…';
+
+  try {
+    const res = await fetch(API + '/api/books', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + authToken },
+      body: fd,
+    });
+    const data = await res.json().catch(() => ({
+      success: false,
+      message: res.status === 413 ? 'File is too large. Maximum upload size is 50 MB.' : 'Server returned an invalid response.'
+    }));
+    btn.disabled = false;
+    btn.textContent = 'Upload Book';
+
+    if (res.ok) {
+      closeModalById('uploadModal');
+      toast('Book uploaded! It will appear after approval.', 'success');
+      ['upTitle','upAuthor','upDescription','upTags','upYear'].forEach(id => document.getElementById(id).value = '');
+    } else {
+      if (res.status === 401) {
+        authToken = null;
+        authUser = null;
+        localStorage.removeItem('agrilib_token');
+        localStorage.removeItem('agrilib_user');
+        updateNavAuth();
+        openAuthModal('login');
+      }
+      errEl.textContent = data.message || 'Upload failed.';
+    }
+  } catch(e) {
+    btn.disabled = false;
+    btn.textContent = 'Upload Book';
+    errEl.textContent = 'Network error. Is the server running?';
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AUTH ACTIONS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function doLogin() {
+  const email    = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl    = document.getElementById('loginError');
+  const btn      = document.getElementById('loginBtn');
+  errEl.textContent = '';
+  if (!email || !password) { errEl.textContent = 'Please fill in all fields.'; return; }
+
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  const res = await apiFetch('/api/auth/login', { method: 'POST', json: { email, password } });
+  btn.disabled = false; btn.textContent = 'Sign In';
+
+  if (res.ok) {
+    authToken = res.data.data.token;
+    authUser  = res.data.data;
+    localStorage.setItem('agrilib_token', authToken);
+    localStorage.setItem('agrilib_user',  JSON.stringify(authUser));
+    updateNavAuth();
+    closeModalById('authModal');
+    toast(`Welcome back, ${authUser.full_name || authUser.username}!`, 'success');
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPassword').value = '';
+  } else {
+    errEl.textContent = res.data.message || 'Invalid credentials.';
+  }
+}
+
+async function doRegister() {
+  const username  = document.getElementById('regUsername').value.trim();
+  const full_name = document.getElementById('regFullName').value.trim();
+  const email     = document.getElementById('regEmail').value.trim();
+  const password  = document.getElementById('regPassword').value;
+  const errEl     = document.getElementById('registerError');
+  const btn       = document.getElementById('registerBtn');
+  errEl.textContent = '';
+  if (!username || !email || !password) { errEl.textContent = 'Username, email and password are required.'; return; }
+
+  btn.disabled = true; btn.textContent = 'Creating account…';
+  const res = await apiFetch('/api/auth/register', { method: 'POST', json: { username, email, password, full_name } });
+  btn.disabled = false; btn.textContent = 'Create Account';
+
+  if (res.ok) {
+    authToken = res.data.data.token;
+    authUser  = { ...res.data.data, username, full_name: full_name || username };
+    localStorage.setItem('agrilib_token', authToken);
+    localStorage.setItem('agrilib_user',  JSON.stringify(authUser));
+    updateNavAuth();
+    closeModalById('authModal');
+    toast('Account created! Welcome to AgriLib.', 'success');
+  } else {
+    errEl.textContent = res.data.message || 'Registration failed.';
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// MODAL HELPERS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function openAuthModal(tab = 'login') {
+  switchAuthTab(tab);
+  openModalById('authModal');
+}
+
+function switchAuthTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('loginForm').style.display    = isLogin ? '' : 'none';
+  document.getElementById('registerForm').style.display = isLogin ? 'none' : '';
+  document.getElementById('tabLogin').classList.toggle('active', isLogin);
+  document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+  document.getElementById('authModalTitle').textContent = isLogin ? 'Welcome back' : 'Create account';
+}
+
+function openModalById(id) { document.getElementById(id).classList.add('open'); }
+function closeModalById(id) { document.getElementById(id).classList.remove('open'); }
+function closeModal(e, id) { if (e.target === e.currentTarget) closeModalById(id); }
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TOAST
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function toast(msg, type = 'success') {
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span class="toast-icon">${icons[type] || 'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(el);
+  requestAnimationFrame(() => { requestAnimationFrame(() => el.classList.add('show')); });
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 350);
+  }, 3500);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// UTILITIES
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function timeAgo(dateStr) {
+  if (!dateStr) return '';
+  const diff = Date.now() - new Date(dateStr + ' UTC').getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  return `${Math.floor(h / 24)}d ago`;
+}
+
+// Drag & drop on upload area
+const uploadArea = document.querySelector('.upload-area');
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.style.background = '#C0DD97'; });
+uploadArea.addEventListener('dragleave', () => { uploadArea.style.background = '#EAF3DE'; });
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadArea.style.background = '#EAF3DE';
+  if (!authToken) { openAuthModal('login'); toast('Please sign in to upload', 'error'); return; }
+  openModalById('uploadModal');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('upFile').files = dt.files;
+  }
+});
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// INIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+(async function init() {
+  updateNavAuth();
+  await Promise.all([
+    loadStats(),
+    loadCategories(),
+    loadFeaturedBooks(),
+    loadProblems(),
+  ]);
+  document.getElementById('loadMoreBtn').style.display = 'block';
+})();
+</script>
+</body>
+</html>

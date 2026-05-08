@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AgriLib — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gd:#1e3a08;--gm:#3B6D11;--gl:#639922;--gp:#c8e89a;--gbg:#EAF3DE;--gst:#f0f7e8;
+  --bg:#f5f5f0;--sf:#fff;--bd:#e0e0d8;--bdl:#f0f0e8;
+  --tx:#1a1a1a;--t2:#555;--tm:#999;
+  --rd:#e53935;--or:#f59e0b;--bl:#1e40af;--pr:#7c3aed;
+  --r:10px;--rs:7px;
+}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+
+/* SIDEBAR */
+.sidebar{width:230px;background:var(--gd);min-height:100vh;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50}
+.sb-logo{padding:1.25rem 1.25rem 1rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo-m{width:32px;height:32px;background:var(--gl);border-radius:8px 2px 8px 2px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.bn{font-size:15px;font-weight:600;color:#fff;line-height:1.2}
+.bs{font-size:10px;color:#7aae3e;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
+.sb-nav{flex:1;padding:.75rem 0;overflow-y:auto}
+.ngl{padding:.6rem 1.25rem .2rem;font-size:10px;font-weight:600;color:#4a6a30;letter-spacing:.1em;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:10px;padding:.6rem 1.25rem;font-size:13px;color:#a8c88a;cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+.ni:hover{background:rgba(255,255,255,.06);color:#d8f0b8}
+.ni.active{background:rgba(99,153,34,.2);color:#c8e89a;border-left-color:var(--gl)}
+.ni .ic{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nbadge{margin-left:auto;background:var(--rd);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center;line-height:16px}
+.nbadge.amb{background:var(--or)}
+.sb-foot{padding:1rem 1.25rem;border-top:1px solid rgba(255,255,255,.08)}
+.ac{display:flex;align-items:center;gap:9px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;flex-shrink:0}
+.am{flex:1;min-width:0}
+.an{font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar{font-size:10px;color:#7aae3e;text-transform:uppercase;letter-spacing:.04em}
+.lbtn{background:none;border:none;color:#6a8a50;font-size:18px;padding:2px;transition:color .15s;line-height:1}
+.lbtn:hover{color:var(--rd)}
+
+/* MAIN */
+.main{margin-left:230px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* TOPBAR */
+.topbar{background:var(--sf);border-bottom:1px solid var(--bd);padding:0 1.75rem;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.pt{font-size:15px;font-weight:600;color:var(--gd)}
+.tbr{display:flex;align-items:center;gap:12px}
+.spill{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tm);background:var(--bg);border:1px solid var(--bd);padding:4px 10px;border-radius:20px}
+.sdot{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.tbtn{background:var(--bg);border:1px solid var(--bd);padding:6px 14px;border-radius:var(--rs);font-size:12px;font-weight:500;color:var(--gm);transition:all .15s}
+.tbtn:hover{background:var(--gbg);border-color:var(--gp)}
+
+/* CONTENT */
+.ct{padding:1.75rem;flex:1}
+
+/* PANELS */
+.pnl{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden}
+.ph{padding:.85rem 1.25rem;border-bottom:1px solid var(--bdl);display:flex;align-items:center;justify-content:space-between}
+.ptt{font-size:13px;font-weight:600;color:var(--tx);display:flex;align-items:center;gap:8px}
+.pd{width:7px;height:7px;border-radius:50%;background:var(--gl);flex-shrink:0}
+.pa{font-size:12px;color:var(--gm);background:none;border:none;font-family:inherit;font-weight:500;padding:0}
+.pa:hover{text-decoration:underline}
+.pb{padding:1.25rem}
+
+/* STAT CARDS */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;margin-bottom:1.75rem}
+.sc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:1.1rem 1.25rem;position:relative;overflow:hidden;transition:all .15s}
+.sc:hover{border-color:var(--gp);transform:translateY(-1px)}
+.sc::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r) var(--r) 0 0}
+.cg::after{background:linear-gradient(90deg,var(--gm),var(--gl))}
+.cb::after{background:linear-gradient(90deg,#1e40af,#60a5fa)}
+.co::after{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.cr::after{background:linear-gradient(90deg,#dc2626,#f87171)}
+.cp::after{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.ct2::after{background:linear-gradient(90deg,#0d9488,#2dd4bf)}
+.si{font-size:20px;margin-bottom:.5rem}
+.sn{font-size:1.8rem;font-weight:600;line-height:1;margin-bottom:4px}
+.sl{font-size:11.5px;color:var(--tm)}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:1.75rem}
+.gw{grid-template-columns:2fr 1fr}
+.mb{margin-bottom:1.75rem}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:.5rem .8rem;font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--bdl);white-space:nowrap}
+.tbl td{padding:.6rem .8rem;border-bottom:1px solid var(--bdl);vertical-align:middle;color:var(--t2)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#fafaf6}
+.tw{overflow-x:auto}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.bg-gr{background:#d1edcc;color:#155724}
+.bg-rd{background:#fde8e8;color:#b91c1c}
+.bg-yw{background:#fff3cd;color:#856404}
+.bg-gy{background:var(--bd);color:#555}
+.bg-bl{background:#dbeafe;color:#1e40af}
+.bg-pr{background:#ede9fe;color:#6d28d9}
+.bg-tl{background:#ccfbf1;color:#0f766e}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;border:none;font-family:inherit;font-weight:500;transition:all .15s;white-space:nowrap;border-radius:var(--rs)}
+.bxs{font-size:11px;padding:3px 9px}
+.bsm{font-size:12px;padding:6px 14px}
+.bmd{font-size:13px;padding:8px 18px}
+.bpr{background:var(--gm);color:#fff}
+.bpr:hover{background:var(--gd)}
+.bsu{background:#d1edcc;color:#155724}
+.bsu:hover{background:#b8dfb2}
+.bdn{background:#fde8e8;color:#b91c1c}
+.bdn:hover{background:#fcc}
+.bgh{background:var(--bg);color:var(--t2);border:1px solid var(--bd)}
+.bgh:hover{background:var(--gbg);border-color:var(--gp);color:var(--gm)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* FORMS */
+.fg{margin-bottom:0}
+.fg label{display:block;font-size:12px;font-weight:500;color:var(--t2);margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;border:1px solid #ccc;border-radius:var(--rs);padding:8px 11px;font-size:13px;color:var(--tx);background:#f9f9f6;outline:none;transition:border-color .15s;font-family:inherit}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gm);background:var(--sf)}
+.fg textarea{min-height:78px;resize:vertical}
+.fhint{font-size:11px;color:#bbb;margin-top:3px}
+.fgrid{display:grid;gap:14px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* TABS */
+.stabs{display:flex;border-bottom:1px solid var(--bd);margin-bottom:1.5rem}
+.stab{padding:9px 20px;font-size:13px;font-weight:500;cursor:pointer;color:var(--tm);border-bottom:2px solid transparent;transition:all .15s;margin-bottom:-1px;white-space:nowrap}
+.stab.active{color:var(--gm);border-bottom-color:var(--gm)}
+.stab:hover:not(.active){color:var(--t2)}
+.tpane{display:none}
+.tpane.active{display:block}
+
+/* FILTERS */
+.frow{display:flex;gap:10px;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+.frow input{flex:1;min-width:180px;border:1px solid #ccc;border-radius:var(--rs);padding:7px 11px;font-size:13px;background:#f9f9f6;outline:none;transition:border-color .15s;font-family:inherit}
+.frow input:focus{border-color:var(--gm);background:var(--sf)}
+.frow select{border:1px solid #ccc;border-radius:var(--rs);padding:7px 11px;font-size:13px;background:#f9f9f6;outline:none;font-family:inherit;color:var(--tx)}
+.frow select:focus{border-color:var(--gm);background:var(--sf)}
+
+/* CATEGORY BARS */
+.cbars{display:flex;flex-direction:column;gap:10px}
+.cbr{display:flex;align-items:center;gap:10px;font-size:12px}
+.cbl{width:130px;text-align:right;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbt{flex:1;height:7px;background:var(--bdl);border-radius:4px;overflow:hidden}
+.cbf{height:100%;background:linear-gradient(90deg,var(--gm),var(--gl));border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.cbn{width:45px;font-weight:600;color:var(--gm);font-size:11px}
+
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.open{opacity:1;pointer-events:all}
+.modal{background:var(--sf);border-radius:14px;padding:1.75rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;transform:translateY(12px);transition:transform .2s;box-shadow:0 8px 40px rgba(0,0,0,.2)}
+.ov.open .modal{transform:translateY(0)}
+.mlg{max-width:640px}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.mh h2{font-size:1rem;font-weight:600}
+.mcl{background:none;border:none;font-size:20px;color:var(--tm);line-height:1;padding:2px;transition:color .15s}
+.mcl:hover{color:var(--tx)}
+
+/* TOASTS */
+.tcon{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:11px 15px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.1);display:flex;align-items:center;gap:9px;max-width:320px;transform:translateX(120%);transition:transform .3s cubic-bezier(.4,0,.2,1);pointer-events:all;border-left:3px solid var(--gl)}
+.toast.show{transform:translateX(0)}
+.toast.error{border-left-color:var(--rd)}
+
+/* SPINNER */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--bd);border-top-color:var(--gl);border-radius:50%;animation:rot .7s linear infinite;vertical-align:middle}
+.spinlg{width:28px;height:28px;border-width:3px;margin:2rem auto;display:block}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* UTILS */
+.mono{font-family:'DM Mono',monospace;font-size:11px}
+.muted{color:var(--tm);font-size:12px}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.lrow{text-align:center;padding:2rem;color:var(--tm);font-size:13px}
+.lerr{color:var(--rd);font-size:12px;text-align:center;margin-top:.75rem;padding:8px 12px;background:#fde8e8;border-radius:var(--rs);display:none}
+
+@media(max-width:900px){
+  .sidebar{width:56px}
+  .sidebar .bn,.sidebar .bs,.sidebar .ngl,.sidebar .am,.sidebar .nbadge,
+  .sidebar .ni>span:not(.ic){display:none}
+  .main{margin-left:56px}
+  .g2,.gw{grid-template-columns:1fr}
+  .r2,.r3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="logo-m">🌾</div>
+    <div><div class="bn">AgriLib</div><div class="bs">Admin</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="ngl">Overview</div>
+    <div class="ni active" onclick="showPage('dashboard')"><span class="ic">📊</span><span>Dashboard</span></div>
+    <div class="ngl">Content</div>
+    <div class="ni" onclick="showPage('books')"><span class="ic">📚</span><span>Books</span><span class="nbadge amb" id="pb-badge" style="display:none">0</span></div>
+    <div class="ni" onclick="showPage('categories')"><span class="ic">🗂️</span><span>Categories</span></div>
+    <div class="ni" onclick="showPage('problems')"><span class="ic">🌿</span><span>Problems</span></div>
+    <div class="ngl">Users</div>
+    <div class="ni" onclick="showPage('users')"><span class="ic">👥</span><span>Users</span></div>
+    <div class="ngl">System</div>
+    <div class="ni" onclick="showPage('audit')"><span class="ic">📋</span><span>Audit Log</span></div>
+    <div class="ni" onclick="showPage('settings')"><span class="ic">⚙️</span><span>Settings</span></div>
+  </nav>
+  <div class="sb-foot">
+    <div class="ac">
+      <div class="av" id="sid-av">A</div>
+      <div class="am"><div class="an" id="sid-name">Admin</div><div class="ar" id="sid-role">admin</div></div>
+      <button class="lbtn" onclick="doLogout()" title="Logout">↩</button>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="pt" id="page-title">Dashboard</div>
+    <div class="tbr">
+      <div class="spill"><div class="sdot" id="sdot"></div><span id="stxt">Ready</span></div>
+      <button class="tbtn" onclick="refreshCurrent()">↻ Refresh</button>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="pg-login" class="ct" style="max-width:420px;margin:4rem auto">
+    <div style="text-align:center;margin-bottom:2rem">
+      <div style="font-size:52px;margin-bottom:12px">🌾</div>
+      <h1 style="font-size:1.6rem;font-weight:600;color:var(--gd);margin-bottom:6px">AgriLib Admin</h1>
+      <p style="font-size:13px;color:var(--tm)">Sign in with your admin account</p>
+    </div>
+    <div class="pnl"><div class="pb">
+      <div class="fgrid">
+        <div class="fg"><label>Email</label><input type="email" id="l-email" value="admin@agrilib.com"/></div>
+        <div class="fg"><label>Password</label><input type="password" id="l-pw" value="admin123" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+        <button class="btn bpr bmd" style="width:100%;justify-content:center" onclick="doLogin()" id="l-btn">Sign In</button>
+        <div class="fhint" style="text-align:center">Default: admin@agrilib.com / admin123</div>
+      </div>
+    </div></div>
+    <div class="lerr" id="l-err"></div>
+  </div>
+
+  <!-- ADMIN APP -->
+  <div id="pg-app" style="display:none">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="ct">
+      <div class="sg">
+        <div class="sc cg"><div class="si">📚</div><div class="sn" id="s-bk">—</div><div class="sl">Approved Books</div></div>
+        <div class="sc co"><div class="si">⏳</div><div class="sn" id="s-pd">—</div><div class="sl">Pending Review</div></div>
+        <div class="sc cb"><div class="si">👥</div><div class="sn" id="s-us">—</div><div class="sl">Users</div></div>
+        <div class="sc cp"><div class="si">🌿</div><div class="sn" id="s-pr">—</div><div class="sl">Problems</div></div>
+        <div class="sc cr"><div class="si">🔓</div><div class="sn" id="s-op">—</div><div class="sl">Open Problems</div></div>
+        <div class="sc ct2"><div class="si">⬇️</div><div class="sn" id="s-dl">—</div><div class="sl">Downloads</div></div>
+        <div class="sc cg"><div class="si">⭐</div><div class="sn" id="s-rv">—</div><div class="sl">Reviews</div></div>
+        <div class="sc cb"><div class="si">💬</div><div class="sn" id="s-sl">—</div><div class="sl">Solutions</div></div>
+      </div>
+      <div class="g2 gw">
+        <div class="pnl">
+          <div class="ph"><div class="ptt"><div class="pd"></div>Top Categories</div></div>
+          <div class="pb"><div class="cbars" id="d-cats"><div class="spinlg"></div></div></div>
+        </div>
+        <div class="pnl">
+          <div class="ph"><div class="ptt"><div class="pd"></div>Recent Uploads</div><button class="pa" onclick="showPage('books')">View all →</button></div>
+          <div class="tw"><table class="tbl"><thead><tr><th>Title</th><th>Author</th><th>Date</th></tr></thead><tbody id="d-rec"></tbody></table></div>
+        </div>
+      </div>
+      <div class="pnl mb">
+        <div class="ph"><div class="ptt"><div class="pd" style="background:var(--or)"></div>Pending Approval</div><button class="pa" onclick="showPage('books');switchTab('tab-pending')">Manage →</button></div>
+        <div class="tw"><table class="tbl"><thead><tr><th>Title</th><th>Author</th><th>Uploader</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="d-pend"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- BOOKS -->
+    <div id="page-books" class="ct" style="display:none">
+      <div class="stabs">
+        <div class="stab active" id="tab-all" onclick="switchTab('tab-all')">All Books</div>
+        <div class="stab" id="tab-pending" onclick="switchTab('tab-pending')">Pending <span class="nbadge amb" id="ptc" style="vertical-align:middle;display:none"></span></div>
+        <div class="stab" id="tab-add-book" onclick="switchTab('tab-add-book')">+ Add Book</div>
+      </div>
+      <div class="tpane active" id="pane-tab-all">
+        <div class="frow">
+          <input id="bk-q" placeholder="🔍 Search title or author…" oninput="filterBooks()"/>
+          <select id="bk-cat" onchange="filterBooks()"><option value="">All Categories</option></select>
+          <select id="bk-sort" onchange="filterBooks()"><option value="newest">Newest</option><option value="title">By title</option><option value="popular">Most downloaded</option></select>
+          <button class="btn bgh bsm" onclick="loadBooks()">↻</button>
+        </div>
+        <div class="pnl tw"><table class="tbl"><thead><tr><th>#</th><th>Title</th><th>Author</th><th>Category</th><th>Format</th><th>Year</th><th>DLs</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bk-tbody"></tbody></table></div>
+      </div>
+      <div class="tpane" id="pane-tab-pending">
+        <div class="pnl tw"><table class="tbl"><thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Format</th><th>Uploader</th><th>Submitted</th><th>Actions</th></tr></thead><tbody id="pd-tbody"></tbody></table></div>
+      </div>
+      <div class="tpane" id="pane-tab-add-book">
+        <div class="pnl" style="max-width:640px"><div class="ph"><div class="ptt"><div class="pd"></div>Add New Book</div></div>
+        <div class="pb"><div class="fgrid">
+          <div class="r2"><div class="fg"><label>Title *</label><input id="ab-ti" placeholder="Book title"/></div><div class="fg"><label>Author *</label><input id="ab-au" placeholder="Author name"/></div></div>
+          <div class="fg"><label>Description</label><textarea id="ab-de" placeholder="Short description…"></textarea></div>
+          <div class="r3">
+            <div class="fg"><label>Category *</label><select id="ab-ca"><option value="">Select…</option></select></div>
+            <div class="fg"><label>Format</label><select id="ab-fm"><option>PDF</option><option>EPUB</option><option>DOCX</option><option>DJVU</option><option>TXT</option><option>MOBI</option></select></div>
+            <div class="fg"><label>Language</label><select id="ab-ln"><option>English</option><option>Arabic</option><option>Kurdish</option><option>French</option><option>Spanish</option></select></div>
+          </div>
+          <div class="r3">
+            <div class="fg"><label>Publisher</label><input id="ab-pu" placeholder="Publisher"/></div>
+            <div class="fg"><label>Year</label><input type="number" id="ab-yr" placeholder="2024" min="1900" max="2099"/></div>
+            <div class="fg"><label>Pages</label><input type="number" id="ab-pg" placeholder="0"/></div>
+          </div>
+          <div class="r2"><div class="fg"><label>ISBN</label><input id="ab-is" placeholder="978-…"/></div><div class="fg"><label>Tags</label><input id="ab-tg" placeholder="soil, organic"/></div></div>
+          <div class="fg"><label>Featured?</label><select id="ab-ft"><option value="0">No</option><option value="1">Yes</option></select></div>
+          <div class="fg">
+            <label>Book File <span style="color:var(--tm);font-weight:400">(PDF, EPUB, DOCX, DJVU, TXT, MOBI)</span></label>
+            <div id="ab-drop" style="border:2px dashed #ccc;border-radius:var(--rs);padding:20px;text-align:center;cursor:pointer;background:#f9f9f6;transition:all .2s;position:relative" onclick="document.getElementById('ab-fl').click()" ondragover="abDragOver(event)" ondragleave="abDragLeave(event)" ondrop="abDrop(event)">
+              <div id="ab-drop-label" style="color:var(--tm);font-size:13px">📂 Click to choose file or drag &amp; drop here</div>
+              <div id="ab-file-name" style="display:none;color:var(--gm);font-weight:500;font-size:13px;margin-top:6px"></div>
+              <input type="file" id="ab-fl" accept=".pdf,.epub,.docx,.djvu,.txt,.mobi" style="display:none" onchange="abFileChosen(this)"/>
+            </div>
+            <div class="fhint">Max 50 MB. File will be stored on the server for download.</div>
+          </div>
+          <div id="ab-prog-wrap" style="display:none">
+            <div style="background:var(--bdl);border-radius:4px;height:6px;overflow:hidden">
+              <div id="ab-prog-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--gm),var(--gl));transition:width .3s;border-radius:4px"></div>
+            </div>
+            <div id="ab-prog-txt" style="font-size:12px;color:var(--tm);margin-top:4px">Uploading…</div>
+          </div>
+          <button class="btn bpr bmd" style="justify-content:center" id="ab-submit-btn" onclick="addBook()">➕ Add Book</button>
+        </div></div></div>
+      </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div id="page-categories" class="ct" style="display:none">
+      <div class="g2">
+        <div class="pnl">
+          <div class="ph"><div class="ptt"><div class="pd"></div>All Categories</div><button class="btn bpr bsm" onclick="openM('m-cat')">+ Add</button></div>
+          <div class="tw"><table class="tbl"><thead><tr><th>Icon</th><th>Name</th><th>Slug</th><th>Books</th><th>Description</th></tr></thead><tbody id="cat-tbody"></tbody></table></div>
+        </div>
+        <div class="pnl"><div class="ph"><div class="ptt"><div class="pd"></div>Distribution</div></div><div class="pb"><div class="cbars" id="cat-bars"></div></div></div>
+      </div>
+    </div>
+
+    <!-- PROBLEMS -->
+    <div id="page-problems" class="ct" style="display:none">
+      <div class="frow">
+        <input id="pr-q" placeholder="🔍 Search problems…" oninput="filterProblems()"/>
+        <select id="pr-st" onchange="filterProblems()"><option value="">All Status</option><option value="open">Open</option><option value="answered">Answered</option><option value="closed">Closed</option></select>
+        <select id="pr-ca" onchange="filterProblems()"><option value="">All Types</option><option value="pest">Pest</option><option value="soil">Soil</option><option value="irrigation">Irrigation</option><option value="disease">Disease</option><option value="fertilizer">Fertilizer</option></select>
+        <button class="btn bpr bsm" onclick="openM('m-prob')">+ Add</button>
+        <button class="btn bgh bsm" onclick="loadProblems()">↻</button>
+      </div>
+      <div class="pnl tw"><table class="tbl"><thead><tr><th>#</th><th>Title</th><th>Type</th><th>Crop</th><th>Status</th><th>Views</th><th>Posted</th><th>Actions</th></tr></thead><tbody id="pr-tbody"></tbody></table></div>
+    </div>
+
+    <!-- USERS -->
+    <div id="page-users" class="ct" style="display:none">
+      <div class="frow">
+        <input id="us-q" placeholder="🔍 Search users…" oninput="filterUsers()"/>
+        <select id="us-ro" onchange="filterUsers()"><option value="">All Roles</option><option value="admin">Admin</option><option value="moderator">Moderator</option><option value="user">User</option></select>
+        <button class="btn bpr bsm" onclick="openM('m-user')">+ Add User</button>
+        <button class="btn bgh bsm" onclick="loadUsers()">↻</button>
+      </div>
+      <div class="pnl tw"><table class="tbl"><thead><tr><th>#</th><th>User</th><th>Email</th><th>Role</th><th>Country</th><th>Status</th><th>Joined</th><th>Last Login</th><th>Actions</th></tr></thead><tbody id="us-tbody"></tbody></table></div>
+    </div>
+
+    <!-- AUDIT -->
+    <div id="page-audit" class="ct" style="display:none">
+      <div class="frow">
+        <input id="au-q" placeholder="🔍 Search audit…" oninput="filterAudit()"/>
+        <button class="btn bgh bsm" onclick="loadAudit()">↻</button>
+        <button class="btn bdn bsm" onclick="clearAudit()">Clear Log</button>
+      </div>
+      <div class="pnl tw"><table class="tbl"><thead><tr><th>#</th><th>User</th><th>Action</th><th>Target</th><th>Detail</th><th>Time</th></tr></thead><tbody id="au-tbody"></tbody></table></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="page-settings" class="ct" style="display:none">
+      <div class="g2">
+        <div class="pnl"><div class="ph"><div class="ptt"><div class="pd"></div>Admin Profile</div></div>
+          <div class="pb"><div class="fgrid">
+            <div class="fg"><label>Full Name</label><input id="s-nm" placeholder="Your name"/></div>
+            <div class="fg"><label>Email</label><input type="email" id="s-em" placeholder="email@example.com"/></div>
+            <div class="fg"><label>Bio</label><textarea id="s-bi" placeholder="Short bio…"></textarea></div>
+            <div class="fg"><label>Country</label><input id="s-co" placeholder="Country"/></div>
+            <button class="btn bpr bsm" onclick="saveProfile()">Save Profile</button>
+          </div></div>
+        </div>
+        <div class="pnl"><div class="ph"><div class="ptt"><div class="pd"></div>Change Password</div></div>
+          <div class="pb"><div class="fgrid">
+            <div class="fg"><label>Current Password</label><input type="password" id="s-pc" placeholder="Current password"/></div>
+            <div class="fg"><label>New Password</label><input type="password" id="s-pn" placeholder="New (min 6)"/></div>
+            <div class="fg"><label>Confirm New</label><input type="password" id="s-pf" placeholder="Confirm new password"/></div>
+            <button class="btn bgh bsm" onclick="changePw()">Update Password</button>
+          </div></div>
+        </div>
+      </div>
+      <div class="pnl" style="max-width:460px"><div class="ph"><div class="ptt"><div class="pd" style="background:var(--rd)"></div>Danger Zone</div></div>
+        <div class="pb">
+          <p style="font-size:13px;color:var(--tm);margin-bottom:14px">Reset all data back to factory defaults. Cannot be undone.</p>
+          <button class="btn bdn bsm" onclick="resetData()">⚠️ Reset All Data</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pg-app -->
+</main>
+
+<!-- MODALS -->
+<div class="ov" id="m-cat">
+  <div class="modal"><div class="mh"><h2>Add Category</h2><button class="mcl" onclick="closeM('m-cat')">✕</button></div>
+    <div class="fgrid">
+      <div class="r2"><div class="fg"><label>Name *</label><input id="c-nm" placeholder="Crop Farming"/></div><div class="fg"><label>Slug *</label><input id="c-sl" placeholder="crop-farming"/></div></div>
+      <div class="r2"><div class="fg"><label>Icon (emoji)</label><input id="c-ic" placeholder="🌾" maxlength="4"/></div><div class="fg"><label>Book count</label><input type="number" id="c-ct" placeholder="0" min="0"/></div></div>
+      <div class="fg"><label>Description</label><textarea id="c-de" placeholder="Description…"></textarea></div>
+      <button class="btn bpr bmd" style="justify-content:center" onclick="addCategory()">Add Category</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="m-user">
+  <div class="modal"><div class="mh"><h2>Add User</h2><button class="mcl" onclick="closeM('m-user')">✕</button></div>
+    <div class="fgrid">
+      <div class="r2"><div class="fg"><label>Username *</label><input id="u-un" placeholder="farmer1"/></div><div class="fg"><label>Full Name</label><input id="u-fn" placeholder="John Farmer"/></div></div>
+      <div class="fg"><label>Email *</label><input type="email" id="u-em" placeholder="farmer@email.com"/></div>
+      <div class="r2">
+        <div class="fg"><label>Password *</label><input type="password" id="u-pw" placeholder="min 6 chars"/></div>
+        <div class="fg"><label>Role</label><select id="u-rl"><option value="user">User</option><option value="moderator">Moderator</option><option value="admin">Admin</option></select></div>
+      </div>
+      <div class="fg"><label>Country</label><input id="u-co" placeholder="Country"/></div>
+      <button class="btn bpr bmd" style="justify-content:center" onclick="addUser()">Create User</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="m-edit-book">
+  <div class="modal"><div class="mh"><h2>Edit Book</h2><button class="mcl" onclick="closeM('m-edit-book')">✕</button></div>
+    <div class="fgrid">
+      <input type="hidden" id="eb-id"/>
+      <div class="r2"><div class="fg"><label>Title</label><input id="eb-ti"/></div><div class="fg"><label>Author</label><input id="eb-au"/></div></div>
+      <div class="fg"><label>Description</label><textarea id="eb-de"></textarea></div>
+      <div class="r2"><div class="fg"><label>Publisher</label><input id="eb-pu"/></div><div class="fg"><label>Year</label><input type="number" id="eb-yr"/></div></div>
+      <div class="r2"><div class="fg"><label>Language</label><input id="eb-ln"/></div><div class="fg"><label>Tags</label><input id="eb-tg"/></div></div>
+      <div class="r2">
+        <div class="fg"><label>Featured</label><select id="eb-ft"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="fg"><label>Status</label><select id="eb-ap"><option value="0">Pending</option><option value="1">Approved</option></select></div>
+      </div>
+      <button class="btn bpr bmd" style="justify-content:center" onclick="saveBook()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="m-vbook">
+  <div class="modal mlg"><div class="mh"><h2>Book Details</h2><button class="mcl" onclick="closeM('m-vbook')">✕</button></div><div id="vbook-body"></div></div>
+</div>
+
+<div class="ov" id="m-vprob">
+  <div class="modal mlg"><div class="mh"><h2>Problem Details</h2><button class="mcl" onclick="closeM('m-vprob')">✕</button></div><div id="vprob-body"></div></div>
+</div>
+
+<div class="ov" id="m-prob">
+  <div class="modal"><div class="mh"><h2>Add Problem</h2><button class="mcl" onclick="closeM('m-prob')">✕</button></div>
+    <div class="fgrid">
+      <div class="fg"><label>Title *</label><input id="p-ti" placeholder="Problem title"/></div>
+      <div class="fg"><label>Description *</label><textarea id="p-de" placeholder="Describe the problem…"></textarea></div>
+      <div class="r2">
+        <div class="fg"><label>Type</label><select id="p-ca"><option value="pest">Pest</option><option value="soil">Soil</option><option value="irrigation">Irrigation</option><option value="disease">Disease</option><option value="fertilizer">Fertilizer</option><option value="other">Other</option></select></div>
+        <div class="fg"><label>Crop Type</label><input id="p-cr" placeholder="Tomato, Wheat…"/></div>
+      </div>
+      <button class="btn bpr bmd" style="justify-content:center" onclick="addProblem()">Add Problem</button>
+    </div>
+  </div>
+</div>
+
+<div class="tcon" id="tcon"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   IN-BROWSER DATABASE (localStorage)
+═══════════════════════════════════════ */
+const DB_KEY = 'agrilib_v2';
+
+function getDB() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY)); } catch { return null; }
+}
+function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+function hashPw(pw) {
+  let h = 5381;
+  for (let i = 0; i < pw.length; i++) h = ((h << 5) + h) ^ pw.charCodeAt(i);
+  return 'h_' + Math.abs(h).toString(36) + '_' + pw.length;
+}
+
+function nid(db, t) { db._s[t] = (db._s[t]||0)+1; return db._s[t]; }
+
+function audit(db, uid, action, target, detail) {
+  const id = nid(db,'al');
+  db.al.unshift({id, uid, action, target, detail, ts: new Date().toISOString()});
+  if (db.al.length > 500) db.al = db.al.slice(0,500);
+}
+
+function seedDB() {
+  const n = new Date().toISOString();
+  const db = {
+    _s:{u:1,ca:10,bk:10,pr:4,so:2,rv:0,dl:0,al:1},
+    users:[{id:1,un:'admin',em:'admin@agrilib.com',ph:hashPw('admin123'),fn:'AgriLib Admin',role:'admin',bio:'Platform administrator',country:'',active:1,joined:n,last:null}],
+    cats:[
+      {id:1,name:'Crop Farming',slug:'crop-farming',icon:'🌾',desc:'Books on growing cereals, vegetables, and field crops',cnt:3200},
+      {id:2,name:'Livestock',slug:'livestock',icon:'🐄',desc:'Animal husbandry, feeding, and veterinary care',cnt:2100},
+      {id:3,name:'Horticulture',slug:'horticulture',icon:'🌻',desc:'Fruits, flowers, ornamental plants and gardens',cnt:1800},
+      {id:4,name:'Soil Science',slug:'soil-science',icon:'🌍',desc:'Soil health, composition, pH management',cnt:950},
+      {id:5,name:'Agronomy',slug:'agronomy',icon:'🔬',desc:'Scientific crop production and management',cnt:1400},
+      {id:6,name:'Aquaculture',slug:'aquaculture',icon:'🐟',desc:'Fish farming, ponds, and water-based agriculture',cnt:780},
+      {id:7,name:'Food Science',slug:'food-science',icon:'🍎',desc:'Food processing, preservation and nutrition',cnt:1100},
+      {id:8,name:'Agri Engineering',slug:'agri-engineering',icon:'⚙️',desc:'Farm machinery, irrigation systems, automation',cnt:640},
+      {id:9,name:'Forestry',slug:'forestry',icon:'🌲',desc:'Forest management, timber, and agroforestry',cnt:890},
+      {id:10,name:'Organic Farming',slug:'organic-farming',icon:'♻️',desc:'Chemical-free, sustainable, and biodynamic farming',cnt:720},
+    ],
+    books:[
+      {id:1,title:'Modern Crop Science',author:'J. Harrison',desc:'Comprehensive guide to contemporary crop science.',isbn:'',pub:'AgroPress',year:2021,lang:'English',pages:342,fmt:'PDF',cat:1,uid:1,dl:145,vc:892,approved:1,feat:1,tags:'crop,science',ts:n},
+      {id:2,title:'Soil Health Handbook',author:'M. Patel',desc:'Everything you need about maintaining healthy soil.',isbn:'',pub:'EarthBooks',year:2020,lang:'English',pages:218,fmt:'PDF',cat:4,uid:1,dl:98,vc:541,approved:1,feat:1,tags:'soil,health',ts:n},
+      {id:3,title:'Integrated Pest Management',author:'R. Singh',desc:'Practical IPM strategies for sustainable pest control.',isbn:'',pub:'FarmSci',year:2022,lang:'English',pages:290,fmt:'PDF',cat:1,uid:1,dl:210,vc:1203,approved:1,feat:0,tags:'pest,IPM',ts:n},
+      {id:4,title:'Precision Agriculture',author:'K. Williams',desc:'Using GPS, drones and IoT for modern farm management.',isbn:'',pub:'TechFarm',year:2023,lang:'English',pages:415,fmt:'PDF',cat:8,uid:1,dl:312,vc:2100,approved:1,feat:1,tags:'precision,GPS,drones',ts:n},
+      {id:5,title:'Organic Farming Guide',author:'A. Chen',desc:'Step-by-step guide to transitioning to organic methods.',isbn:'',pub:'GreenLeaf',year:2021,lang:'English',pages:276,fmt:'EPUB',cat:10,uid:1,dl:178,vc:945,approved:1,feat:0,tags:'organic',ts:n},
+      {id:6,title:'Water-Smart Farming',author:'L. Okonkwo',desc:'Drip irrigation, water harvesting and drought adaptation.',isbn:'',pub:'AquaPress',year:2022,lang:'English',pages:198,fmt:'PDF',cat:8,uid:1,dl:87,vc:432,approved:1,feat:0,tags:'irrigation,drought',ts:n},
+      {id:7,title:'Climate-Smart Agriculture',author:'T. Nguyen',desc:'Adapting farming practices for a changing climate.',isbn:'',pub:'FutureHarvest',year:2023,lang:'English',pages:358,fmt:'PDF',cat:5,uid:1,dl:265,vc:1876,approved:1,feat:1,tags:'climate',ts:n},
+      {id:8,title:'Livestock Nutrition Guide',author:'S. Ahmed',desc:'Optimal feeding strategies for cattle, poultry and swine.',isbn:'',pub:'AnimalSci',year:2021,lang:'English',pages:312,fmt:'PDF',cat:2,uid:1,dl:134,vc:720,approved:1,feat:0,tags:'livestock,nutrition',ts:n},
+      {id:9,title:'Horticulture Essentials',author:'P. Garcia',desc:'Growing fruits, vegetables and ornamentals successfully.',isbn:'',pub:'GardenPub',year:2022,lang:'English',pages:245,fmt:'PDF',cat:3,uid:1,dl:156,vc:834,approved:1,feat:0,tags:'horticulture',ts:n},
+      {id:10,title:'Aquaculture Basics',author:'D. Müller',desc:'Introduction to fish farming and aquatic systems.',isbn:'',pub:'BlueFarm',year:2020,lang:'English',pages:188,fmt:'PDF',cat:6,uid:1,dl:72,vc:398,approved:0,feat:0,tags:'aquaculture,fish',ts:n},
+    ],
+    probs:[
+      {id:1,title:'Yellow leaves on tomato plants',desc:'My tomato plants develop yellow leaves from the bottom up. What could be the cause?',cat:'disease',crop:'Tomato',uid:1,status:'answered',views:245,ts:n},
+      {id:2,title:'Aphid infestation in wheat field',desc:'Large aphid colonies appearing on wheat stems. How to manage organically?',cat:'pest',crop:'Wheat',uid:1,status:'answered',views:189,ts:n},
+      {id:3,title:'Soil pH too acidic for crops',desc:'My soil pH is around 4.5 and crops are severely underperforming.',cat:'soil',crop:'General',uid:1,status:'open',views:312,ts:n},
+      {id:4,title:'Cucumber leaves wilting despite irrigation',desc:'Cucumber leaves wilt even though I water them regularly.',cat:'irrigation',crop:'Cucumber',uid:1,status:'open',views:97,ts:n},
+    ],
+    sols:[
+      {id:1,pid:1,uid:1,content:'Yellow leaves from the bottom indicate nitrogen deficiency or fungal disease. Check for spots — if present, apply fungicide. If no spots, apply balanced NPK fertilizer.',accepted:1,votes:12,ts:n},
+      {id:2,pid:2,uid:1,content:'Introduce natural predators like ladybugs. Use neem oil spray (2%) in early morning. Avoid broad-spectrum insecticides that kill beneficial insects.',accepted:1,votes:8,ts:n},
+    ],
+    revs:[], dls:[], al:[{id:1,uid:1,action:'init',target:'system',detail:'Database initialized',ts:n}]
+  };
+  saveDB(db); return db;
+}
+
+function getOrInit() { return getDB() || seedDB(); }
+
+/* ═══════════════════════════════════════
+   SESSION STATE
+═══════════════════════════════════════ */
+let SESSION = null;
+let _books=[], _users=[], _probs=[], _audit=[], _cats=[];
+let curPage = 'dashboard';
+
+/* ═══════════════════════════════════════
+   AUTH
+═══════════════════════════════════════ */
+function doLogin() {
+  const email = (document.getElementById('l-email').value||'').trim().toLowerCase();
+  const pw = document.getElementById('l-pw').value;
+  const err = document.getElementById('l-err');
+  err.style.display = 'none';
+  if (!email || !pw) { showE('Email and password required'); return; }
+  const db = getOrInit();
+  const u = db.users.find(x => x.em.toLowerCase()===email && x.active);
+  if (!u || u.ph !== hashPw(pw)) { showE('Invalid email or password'); return; }
+  if (!['admin','moderator'].includes(u.role)) { showE('Access denied — admin or moderator required'); return; }
+  u.last = new Date().toISOString();
+  audit(db, u.id, 'login', 'user', u.em);
+  saveDB(db);
+  SESSION = {id:u.id, role:u.role, un:u.un, fn:u.fn};
+  sessionStorage.setItem('agl_sess', JSON.stringify(SESSION));
+  applySession(u);
+  document.getElementById('pg-login').style.display = 'none';
+  document.getElementById('pg-app').style.display = 'block';
+  showPage('dashboard');
+  toast('Welcome back, '+(u.fn||u.un)+'!');
+  function showE(m){ err.textContent=m; err.style.display='block'; }
+}
+
+function applySession(u) {
+  document.getElementById('sid-name').textContent = u.fn||u.un;
+  document.getElementById('sid-role').textContent = u.role;
+  document.getElementById('sid-av').textContent = (u.fn||u.un)[0].toUpperCase();
+}
+
+function doLogout() {
+  SESSION = null;
+  sessionStorage.removeItem('agl_sess');
+  document.getElementById('pg-app').style.display = 'none';
+  document.getElementById('pg-login').style.display = 'block';
+  toast('Logged out');
+}
+
+function tryRestore() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem('agl_sess'));
+    if (!s) return false;
+    const db = getOrInit();
+    const u = db.users.find(x => x.id===s.id && x.active && ['admin','moderator'].includes(x.role));
+    if (!u) return false;
+    SESSION = s;
+    applySession(u);
+    return true;
+  } catch { return false; }
+}
+
+/* ═══════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════ */
+function showPage(name) {
+  document.querySelectorAll('[id^="page-"]').forEach(p => p.style.display='none');
+  const el = document.getElementById('page-'+name);
+  if (el) el.style.display = 'block';
+  document.querySelectorAll('.ni').forEach(n => n.classList.toggle('active',(n.getAttribute('onclick')||'').includes(`'${name}'`)));
+  const tmap = {dashboard:'Dashboard',books:'Books',categories:'Categories',problems:'Problems & Q&A',users:'Users',audit:'Audit Log',settings:'Settings'};
+  document.getElementById('page-title').textContent = tmap[name]||name;
+  curPage = name;
+  const fn = {dashboard:loadDashboard,books:()=>{loadBooks();loadPending()},categories:loadCategories,problems:loadProblems,users:loadUsers,audit:loadAudit,settings:loadSettings};
+  if (fn[name]) fn[name]();
+}
+
+function refreshCurrent(){ showPage(curPage); }
+
+function switchTab(id) {
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tpane').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+  document.getElementById('pane-'+id)?.classList.add('active');
+  if(id==='tab-pending') loadPending();
+  else if(id==='tab-all') loadBooks();
+}
+
+/* ═══════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════ */
+function loadDashboard() {
+  const db = getOrInit();
+  const app = db.books.filter(b=>b.approved), pend = db.books.filter(b=>!b.approved);
+  const openP = db.probs.filter(p=>p.status==='open');
+  document.getElementById('s-bk').textContent = app.length;
+  document.getElementById('s-pd').textContent = pend.length;
+  document.getElementById('s-us').textContent = db.users.length;
+  document.getElementById('s-pr').textContent = db.probs.length;
+  document.getElementById('s-op').textContent = openP.length;
+  document.getElementById('s-dl').textContent = db.dls.length;
+  document.getElementById('s-rv').textContent = db.revs.length;
+  document.getElementById('s-sl').textContent = db.sols.length;
+
+  if (pend.length > 0) {
+    ['pb-badge','ptc'].forEach(id => { const el=document.getElementById(id); if(el){el.textContent=pend.length;el.style.display='inline';}});
+  }
+
+  const topCats = [...db.cats].sort((a,b)=>b.cnt-a.cnt).slice(0,6);
+  const maxC = Math.max(...topCats.map(c=>c.cnt),1);
+  document.getElementById('d-cats').innerHTML = topCats.map(c=>`
+    <div class="cbr"><div class="cbl">${c.icon||''} ${esc(c.name)}</div>
+    <div class="cbt"><div class="cbf" style="width:${(c.cnt/maxC*100).toFixed(1)}%"></div></div>
+    <div class="cbn">${c.cnt.toLocaleString()}</div></div>`).join('');
+
+  const rec = [...db.books].sort((a,b)=>new Date(b.ts)-new Date(a.ts)).slice(0,5);
+  document.getElementById('d-rec').innerHTML = rec.map(b=>`<tr><td class="trunc" style="max-width:170px"><strong>${esc(b.title)}</strong></td><td>${esc(b.author)}</td><td class="muted">${fmtD(b.ts)}</td></tr>`).join('') || '<tr><td colspan="3" class="lrow">No books yet</td></tr>';
+
+  if (!pend.length) { document.getElementById('d-pend').innerHTML='<tr><td colspan="5" class="lrow" style="color:var(--gl)">✓ All caught up</td></tr>'; return; }
+  document.getElementById('d-pend').innerHTML = pend.map(b=>{
+    const u = db.users.find(x=>x.id===b.uid);
+    return `<tr><td><strong>${esc(b.title)}</strong></td><td>${esc(b.author)}</td><td>${u?esc(u.un):'—'}</td><td class="muted">${fmtD(b.ts)}</td><td><button class="btn bsu bxs" onclick="approveBook(${b.id},this)">✓ Approve</button></td></tr>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════
+   BOOKS
+═══════════════════════════════════════ */
+function loadBooks() {
+  const db = getOrInit();
+  _cats = db.cats;
+  _books = db.books.map(b=>({...b, catName:(db.cats.find(c=>c.id===b.cat)||{}).name||'—', uploaderName:(db.users.find(u=>u.id===b.uid)||{}).un||'—'}));
+  const sel = document.getElementById('bk-cat');
+  sel.innerHTML = '<option value="">All Categories</option>'+_cats.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+  document.getElementById('ab-ca').innerHTML = '<option value="">Select…</option>'+_cats.map(c=>`<option value="${c.id}">${c.icon||''} ${esc(c.name)}</option>`).join('');
+  filterBooks();
+}
+
+function filterBooks() {
+  const q=(document.getElementById('bk-q').value||'').toLowerCase();
+  const cat=document.getElementById('bk-cat').value;
+  const sort=document.getElementById('bk-sort').value;
+  let list=_books.filter(b=>(!q||b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q))&&(!cat||b.catName===cat));
+  if(sort==='title') list.sort((a,b)=>a.title.localeCompare(b.title));
+  else if(sort==='popular') list.sort((a,b)=>b.dl-a.dl);
+  else list.sort((a,b)=>new Date(b.ts)-new Date(a.ts));
+  const tb=document.getElementById('bk-tbody');
+  if(!list.length){tb.innerHTML='<tr><td colspan="9" class="lrow">No books found</td></tr>';return;}
+  tb.innerHTML=list.map(b=>`<tr>
+    <td class="muted mono">${b.id}</td>
+    <td><div class="trunc" style="max-width:190px"><strong>${esc(b.title)}</strong></div></td>
+    <td>${esc(b.author)}</td><td>${esc(b.catName)}</td>
+    <td><span class="badge bg-gy">${b.fmt||'—'}</span>${b.hasFile?'<span title="File uploaded" style="margin-left:4px">📎</span>':''}</td>
+    <td>${b.year||'—'}</td><td>${b.dl}</td>
+    <td>${b.approved?'<span class="badge bg-gr">✓ Approved</span>':'<span class="badge bg-yw">⏳ Pending</span>'}</td>
+    <td><div style="display:flex;gap:4px">
+      <button class="btn bgh bxs" onclick="viewBook(${b.id})">View</button>
+      <button class="btn bgh bxs" onclick="editBook(${b.id})">Edit</button>
+      ${!b.approved?`<button class="btn bsu bxs" onclick="approveBook(${b.id},this)">✓</button>`:''}
+      <button class="btn bdn bxs" onclick="deleteBook(${b.id},this)">✕</button>
+    </div></td></tr>`).join('');
+}
+
+function loadPending() {
+  const db=getOrInit();
+  const pend=db.books.filter(b=>!b.approved);
+  const tb=document.getElementById('pd-tbody');
+  if(!pend.length){tb.innerHTML='<tr><td colspan="7" class="lrow" style="color:var(--gl)">✓ No pending books</td></tr>';return;}
+  tb.innerHTML=pend.map(b=>{
+    const c=db.cats.find(x=>x.id===b.cat), u=db.users.find(x=>x.id===b.uid);
+    return `<tr><td><strong>${esc(b.title)}</strong></td><td>${esc(b.author)}</td><td>${c?esc(c.name):'—'}</td><td><span class="badge bg-gy">${b.fmt||'—'}</span></td><td>${u?esc(u.un):'—'}</td><td class="muted">${fmtD(b.ts)}</td>
+    <td><div style="display:flex;gap:4px">
+      <button class="btn bsu bxs" onclick="approveBook(${b.id},this)">✓ Approve</button>
+      <button class="btn bdn bxs" onclick="deleteBook(${b.id},this)">✕ Reject</button>
+    </div></td></tr>`;
+  }).join('');
+}
+
+function approveBook(id, btn) {
+  if(btn) btn.disabled=true;
+  const db=getOrInit(); const b=db.books.find(x=>x.id===id);
+  if(!b){toast('Book not found','error');return;}
+  b.approved=1; audit(db,SESSION.id,'approve_book','book',b.title); saveDB(db);
+  toast('Book approved ✓'); loadDashboard(); loadBooks(); loadPending();
+}
+
+function deleteBook(id, btn) {
+  if(!confirm('Delete this book permanently?')) return;
+  if(btn) btn.disabled=true;
+  const db=getOrInit(); const i=db.books.findIndex(x=>x.id===id);
+  if(i===-1) return;
+  const b=db.books[i];
+  const c=db.cats.find(x=>x.id===b.cat); if(c) c.cnt=Math.max(0,c.cnt-1);
+  audit(db,SESSION.id,'delete_book','book',b.title);
+  db.books.splice(i,1); saveDB(db);
+  toast('Book deleted'); loadBooks(); loadDashboard();
+}
+
+function viewBook(id) {
+  const db=getOrInit(); const b=db.books.find(x=>x.id===id); if(!b) return;
+  const c=db.cats.find(x=>x.id===b.cat);
+  const revs=db.revs.filter(r=>r.bid===id);
+  const avg=revs.length?(revs.reduce((s,r)=>s+r.rating,0)/revs.length).toFixed(1):'—';
+  document.getElementById('vbook-body').innerHTML=`
+    <div style="display:grid;grid-template-columns:90px 1fr;gap:1.5rem;margin-bottom:1.5rem">
+      <div style="aspect-ratio:3/4;border-radius:8px;background:linear-gradient(135deg,var(--gbg),var(--gp));display:flex;align-items:center;justify-content:center;font-size:30px">📚</div>
+      <div>
+        <div style="font-size:1.05rem;font-weight:600;margin-bottom:4px">${esc(b.title)}</div>
+        <div style="font-size:13px;color:var(--tm);margin-bottom:10px">by ${esc(b.author)}</div>
+        ${b.approved?'<span class="badge bg-gr">✓ Approved</span>':'<span class="badge bg-yw">⏳ Pending</span>'}
+        ${b.feat?'<span class="badge bg-tl" style="margin-left:6px">⭐ Featured</span>':''}
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:1.25rem">${esc(b.desc||'No description.')}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr">
+      ${[['Category',c?c.name:'—'],['Publisher',b.pub||'—'],['Year',b.year||'—'],['Language',b.lang||'—'],['Format',b.fmt||'—'],['Pages',b.pages||'—'],['Downloads',b.dl],['Avg Rating',avg]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bdl);font-size:12px"><span style="color:var(--tm)">${l}</span><span style="font-weight:500">${v}</span></div>`).join('')}
+    </div>
+    ${b.tags?`<div style="margin-top:1rem;display:flex;gap:6px;flex-wrap:wrap">${b.tags.split(',').map(t=>`<span class="badge bg-gr">${esc(t.trim())}</span>`).join('')}</div>`:''}
+    ${b.serverId&&b.hasFile?`<div style="margin-top:1.25rem"><a href="/api/books/${b.serverId}/download${sessionStorage.getItem('agl_api_token') ? '?token=' + encodeURIComponent(sessionStorage.getItem('agl_api_token')) : ''}" target="_blank" class="btn bpr bsm" style="display:inline-flex;text-decoration:none">⬇️ Download File</a></div>`:''}`;
+  openM('m-vbook');
+}
+
+function editBook(id) {
+  const db=getOrInit(); const b=db.books.find(x=>x.id===id); if(!b) return;
+  document.getElementById('eb-id').value=b.id;
+  document.getElementById('eb-ti').value=b.title;
+  document.getElementById('eb-au').value=b.author;
+  document.getElementById('eb-de').value=b.desc||'';
+  document.getElementById('eb-pu').value=b.pub||'';
+  document.getElementById('eb-yr').value=b.year||'';
+  document.getElementById('eb-ln').value=b.lang||'English';
+  document.getElementById('eb-tg').value=b.tags||'';
+  document.getElementById('eb-ft').value=b.feat?'1':'0';
+  document.getElementById('eb-ap').value=b.approved?'1':'0';
+  openM('m-edit-book');
+}
+
+function saveBook() {
+  const id=parseInt(document.getElementById('eb-id').value);
+  const db=getOrInit(); const b=db.books.find(x=>x.id===id); if(!b){toast('Not found','error');return;}
+  b.title=document.getElementById('eb-ti').value;
+  b.author=document.getElementById('eb-au').value;
+  b.desc=document.getElementById('eb-de').value;
+  b.pub=document.getElementById('eb-pu').value;
+  b.year=parseInt(document.getElementById('eb-yr').value)||null;
+  b.lang=document.getElementById('eb-ln').value;
+  b.tags=document.getElementById('eb-tg').value;
+  b.feat=parseInt(document.getElementById('eb-ft').value);
+  b.approved=parseInt(document.getElementById('eb-ap').value);
+  audit(db,SESSION.id,'edit_book','book',b.title); saveDB(db);
+  toast('Book updated ✓'); closeM('m-edit-book'); loadBooks();
+}
+
+/* ── File drag-drop helpers ── */
+let _abFile = null;
+
+function abFileChosen(inp) {
+  _abFile = inp.files[0] || null;
+  if (_abFile && _abFile.size > 50 * 1024 * 1024) {
+    toast('File is too large. Maximum upload size is 50 MB.', 'error');
+    inp.value = '';
+    _abFile = null;
+  }
+  _abUpdateDropUI();
+}
+
+function _abUpdateDropUI() {
+  const label = document.getElementById('ab-drop-label');
+  const name  = document.getElementById('ab-file-name');
+  const drop  = document.getElementById('ab-drop');
+  if (_abFile) {
+    label.textContent = '✓ File selected:';
+    name.textContent  = _abFile.name + ' (' + (_abFile.size/1024/1024).toFixed(2) + ' MB)';
+    name.style.display = 'block';
+    drop.style.borderColor = 'var(--gm)';
+    drop.style.background  = 'var(--gst)';
+  } else {
+    label.textContent = '📂 Click to choose file or drag & drop here';
+    name.style.display = 'none';
+    drop.style.borderColor = '#ccc';
+    drop.style.background  = '#f9f9f6';
+  }
+}
+
+function abDragOver(e) {
+  e.preventDefault();
+  document.getElementById('ab-drop').style.borderColor = 'var(--gm)';
+  document.getElementById('ab-drop').style.background  = 'var(--gst)';
+}
+
+function abDragLeave(e) {
+  if (!_abFile) {
+    document.getElementById('ab-drop').style.borderColor = '#ccc';
+    document.getElementById('ab-drop').style.background  = '#f9f9f6';
+  }
+}
+
+function abDrop(e) {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (f && f.size > 50 * 1024 * 1024) {
+    toast('File is too large. Maximum upload size is 50 MB.', 'error');
+    _abFile = null;
+  } else if (f) {
+    _abFile = f;
+  }
+  _abUpdateDropUI();
+}
+
+function _abProgress(pct, txt) {
+  document.getElementById('ab-prog-wrap').style.display = 'block';
+  document.getElementById('ab-prog-bar').style.width = pct + '%';
+  document.getElementById('ab-prog-txt').textContent  = txt;
+}
+
+function _abReset() {
+  ['ab-ti','ab-au','ab-de','ab-is','ab-pu','ab-yr','ab-pg','ab-tg'].forEach(i => document.getElementById(i).value='');
+  document.getElementById('ab-fl').value = '';
+  _abFile = null;
+  _abUpdateDropUI();
+  document.getElementById('ab-prog-wrap').style.display = 'none';
+  document.getElementById('ab-submit-btn').disabled = false;
+  document.getElementById('ab-submit-btn').textContent = '➕ Add Book';
+}
+
+async function addBook() {
+  const title  = document.getElementById('ab-ti').value.trim();
+  const author = document.getElementById('ab-au').value.trim();
+  const cat    = document.getElementById('ab-ca').value;
+
+  if (!title || !author || !cat) {
+    toast('Title, author and category required', 'error'); return;
+  }
+
+  /* ── Get or create a JWT token for the API call ── */
+  let token = sessionStorage.getItem('agl_api_token');
+  if (!token) {
+    // Login against Flask API to get a real JWT
+    try {
+      const db  = getOrInit();
+      const usr = db.users.find(x => x.id === SESSION.id);
+      // We stored hashed passwords in localStorage so we can't recover plaintext.
+      // Instead, attempt with the known default; users who changed their pw will see a prompt.
+      let pw = sessionStorage.getItem('agl_pw') || '';
+      if (!pw) {
+        pw = prompt('Enter your admin password to enable server-side file uploads:') || '';
+        if (!pw) { toast('Password required for upload', 'error'); return; }
+      }
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({email: usr.em, password: pw})
+      });
+      const j = await res.json().catch(() => ({success:false, message:'Server returned an invalid response'}));
+      if (!j.success) { toast('API login failed: ' + j.message, 'error'); return; }
+      token = j.data.token;
+      sessionStorage.setItem('agl_api_token', token);
+      sessionStorage.setItem('agl_pw', pw);
+    } catch(e) {
+      toast('Could not connect to Flask server. Make sure app.py is running.', 'error'); return;
+    }
+  }
+
+  const btn = document.getElementById('ab-submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Uploading…';
+
+  const fd = new FormData();
+  fd.append('title',        title);
+  fd.append('author',       author);
+  fd.append('description',  document.getElementById('ab-de').value);
+  fd.append('category_id',  cat);
+  fd.append('language',     document.getElementById('ab-ln').value);
+  fd.append('publisher',    document.getElementById('ab-pu').value);
+  fd.append('publish_year', document.getElementById('ab-yr').value || '');
+  fd.append('tags',         document.getElementById('ab-tg').value);
+  if (_abFile) fd.append('file', _abFile);
+
+  _abProgress(10, 'Sending to server…');
+
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/books');
+    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) {
+        const pct = Math.round(e.loaded / e.total * 85);
+        _abProgress(pct, `Uploading… ${pct}%`);
+      }
+    };
+
+    const result = await new Promise((resolve, reject) => {
+      xhr.onload = () => {
+        try { resolve(JSON.parse(xhr.responseText)); }
+        catch { resolve({success:false, message: xhr.status === 413 ? 'File is too large. Maximum upload size is 50 MB.' : 'Server returned an invalid response'}); }
+      };
+      xhr.onerror = () => reject(new Error('Network error'));
+      xhr.send(fd);
+    });
+
+    if (!result.success) {
+      if (xhr.status === 401) {
+        sessionStorage.removeItem('agl_api_token');
+        sessionStorage.removeItem('agl_pw');
+      }
+      toast('Server error: ' + result.message, 'error');
+      btn.disabled = false; btn.textContent = '➕ Add Book';
+      document.getElementById('ab-prog-wrap').style.display = 'none';
+      return;
+    }
+
+    _abProgress(100, 'Done!');
+    const bookId = result.data.book_id;
+
+    /* Also persist to localStorage so the admin UI stays in sync */
+    const db  = getOrInit();
+    const n   = new Date().toISOString();
+    const lid = nid(db, 'bk');
+    const catObj = db.cats.find(x => x.id === parseInt(cat));
+    db.books.push({
+      id: lid, title, author,
+      desc:    document.getElementById('ab-de').value,
+      isbn:    document.getElementById('ab-is').value,
+      pub:     document.getElementById('ab-pu').value,
+      year:    parseInt(document.getElementById('ab-yr').value) || null,
+      lang:    document.getElementById('ab-ln').value,
+      pages:   parseInt(document.getElementById('ab-pg').value) || null,
+      fmt:     document.getElementById('ab-fm').value,
+      cat:     parseInt(cat),
+      uid:     SESSION.id,
+      dl: 0, vc: 0, approved: 1,
+      feat:    parseInt(document.getElementById('ab-ft').value),
+      tags:    document.getElementById('ab-tg').value,
+      hasFile: !!_abFile,
+      serverId: bookId,
+      ts:      n
+    });
+    if (catObj) catObj.cnt++;
+    audit(db, SESSION.id, 'add_book', 'book', title);
+    saveDB(db);
+
+    toast(_abFile ? `Book & file uploaded ✓ (Server ID: ${bookId})` : 'Book added ✓ (no file)');
+    setTimeout(_abReset, 600);
+    loadBooks();
+
+  } catch(err) {
+    toast('Upload failed: ' + err.message, 'error');
+    btn.disabled = false; btn.textContent = '➕ Add Book';
+    document.getElementById('ab-prog-wrap').style.display = 'none';
+  }
+}
+
+/* ═══════════════════════════════════════
+   CATEGORIES
+═══════════════════════════════════════ */
+function loadCategories() {
+  const db=getOrInit(); _cats=db.cats;
+  document.getElementById('cat-tbody').innerHTML=_cats.map(c=>`<tr>
+    <td style="font-size:20px">${c.icon||'📁'}</td>
+    <td><strong>${esc(c.name)}</strong></td>
+    <td class="mono muted">${esc(c.slug)}</td>
+    <td><strong style="color:var(--gm)">${c.cnt.toLocaleString()}</strong></td>
+    <td class="trunc muted" style="max-width:220px">${esc(c.desc||'—')}</td>
+  </tr>`).join('');
+  const sorted=[..._cats].sort((a,b)=>b.cnt-a.cnt);
+  const maxB=Math.max(...sorted.map(c=>c.cnt),1);
+  document.getElementById('cat-bars').innerHTML=sorted.map(c=>`
+    <div class="cbr"><div class="cbl">${c.icon||''} ${esc(c.name)}</div>
+    <div class="cbt"><div class="cbf" style="width:${(c.cnt/maxB*100).toFixed(1)}%"></div></div>
+    <div class="cbn">${c.cnt.toLocaleString()}</div></div>`).join('');
+}
+
+function addCategory() {
+  const name=document.getElementById('c-nm').value.trim();
+  const slug=document.getElementById('c-sl').value.trim();
+  if(!name||!slug){toast('Name and slug required','error');return;}
+  const db=getOrInit();
+  if(db.cats.find(c=>c.name===name||c.slug===slug)){toast('Name or slug already exists','error');return;}
+  const id=nid(db,'ca');
+  db.cats.push({id,name,slug,icon:document.getElementById('c-ic').value||'📁',desc:document.getElementById('c-de').value,cnt:parseInt(document.getElementById('c-ct').value)||0});
+  audit(db,SESSION.id,'add_category','category',name); saveDB(db);
+  toast('Category added ✓'); closeM('m-cat');
+  ['c-nm','c-sl','c-ic','c-de','c-ct'].forEach(i=>document.getElementById(i).value='');
+  loadCategories();
+}
+
+document.getElementById('c-nm').addEventListener('input',function(){
+  document.getElementById('c-sl').value=this.value.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+});
+
+/* ═══════════════════════════════════════
+   PROBLEMS
+═══════════════════════════════════════ */
+function loadProblems() {
+  const db=getOrInit();
+  _probs=db.probs.map(p=>({...p, un:(db.users.find(u=>u.id===p.uid)||{}).un||'—'}));
+  renderProbs(_probs);
+}
+
+function filterProblems() {
+  const q=(document.getElementById('pr-q').value||'').toLowerCase();
+  const st=document.getElementById('pr-st').value;
+  const cat=document.getElementById('pr-ca').value;
+  renderProbs(_probs.filter(p=>(!q||p.title.toLowerCase().includes(q))&&(!st||p.status===st)&&(!cat||p.cat===cat)));
+}
+
+const pSC={open:'bg-yw',answered:'bg-gr',closed:'bg-gy'};
+function renderProbs(list) {
+  const tb=document.getElementById('pr-tbody');
+  if(!list.length){tb.innerHTML='<tr><td colspan="8" class="lrow">No problems found</td></tr>';return;}
+  tb.innerHTML=list.map(p=>`<tr>
+    <td class="muted mono">${p.id}</td>
+    <td><div class="trunc" style="max-width:220px"><strong>${esc(p.title)}</strong></div></td>
+    <td><span class="badge bg-gy">${p.cat||'—'}</span></td>
+    <td>${esc(p.crop||'—')}</td>
+    <td><span class="badge ${pSC[p.status]||'bg-gy'}">${p.status}</span></td>
+    <td>${p.views||0}</td><td class="muted">${fmtD(p.ts)}</td>
+    <td><div style="display:flex;gap:4px">
+      <button class="btn bgh bxs" onclick="viewProb(${p.id})">View</button>
+      <button class="btn bdn bxs" onclick="deleteProb(${p.id},this)">✕</button>
+    </div></td></tr>`).join('');
+}
+
+function viewProb(id) {
+  const db=getOrInit(); const p=db.probs.find(x=>x.id===id); if(!p) return;
+  const sols=db.sols.filter(s=>s.pid===id);
+  document.getElementById('vprob-body').innerHTML=`
+    <span class="badge ${pSC[p.status]||'bg-gy'}" style="margin-bottom:1rem;display:inline-block">${p.status}</span>
+    <h3 style="font-size:1rem;font-weight:600;margin-bottom:.5rem">${esc(p.title)}</h3>
+    <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap">
+      ${p.cat?`<span class="badge bg-gy">${p.cat}</span>`:''}
+      ${p.crop?`<span class="badge bg-gr">${esc(p.crop)}</span>`:''}
+    </div>
+    <p style="font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:1.5rem">${esc(p.desc)}</p>
+    <div style="font-size:12px;color:var(--tm);margin-bottom:1.5rem">Posted: ${fmtD(p.ts)} · Views: ${p.views||0}</div>
+    <div style="font-size:13px;font-weight:600;color:var(--gm);margin-bottom:.75rem">💬 Solutions (${sols.length})</div>
+    ${sols.map(s=>`<div style="background:var(--bg);border-radius:8px;padding:1rem;margin-bottom:.75rem;border:1px solid var(--bd)">
+      ${s.accepted?'<span class="badge bg-gr" style="margin-bottom:6px;display:inline-block">✓ Accepted</span>':''}
+      <p style="font-size:13px;color:var(--t2);line-height:1.6">${esc(s.content)}</p>
+      <div style="font-size:11px;color:var(--tm);margin-top:6px">${fmtD(s.ts)} · 👍 ${s.votes} upvotes</div>
+    </div>`).join('') || '<p style="font-size:13px;color:var(--tm)">No solutions yet.</p>'}`;
+  openM('m-vprob');
+}
+
+function deleteProb(id, btn) {
+  if(!confirm('Delete this problem?')) return;
+  if(btn) btn.disabled=true;
+  const db=getOrInit(); const i=db.probs.findIndex(x=>x.id===id); if(i===-1) return;
+  const p=db.probs[i];
+  db.sols=db.sols.filter(s=>s.pid!==id);
+  audit(db,SESSION.id,'delete_problem','problem',p.title);
+  db.probs.splice(i,1); saveDB(db);
+  toast('Problem deleted'); loadProblems();
+}
+
+function addProblem() {
+  const title=document.getElementById('p-ti').value.trim();
+  const desc=document.getElementById('p-de').value.trim();
+  if(!title||!desc){toast('Title and description required','error');return;}
+  const db=getOrInit(); const n=new Date().toISOString(); const id=nid(db,'pr');
+  db.probs.push({id,title,desc,cat:document.getElementById('p-ca').value,crop:document.getElementById('p-cr').value,uid:SESSION.id,status:'open',views:0,ts:n});
+  audit(db,SESSION.id,'add_problem','problem',title); saveDB(db);
+  toast('Problem added ✓'); closeM('m-prob');
+  ['p-ti','p-de','p-cr'].forEach(i=>document.getElementById(i).value='');
+  loadProblems();
+}
+
+/* ═══════════════════════════════════════
+   USERS
+═══════════════════════════════════════ */
+function loadUsers() {
+  const db=getOrInit(); _users=db.users; renderUsers(_users);
+}
+
+function filterUsers() {
+  const q=(document.getElementById('us-q').value||'').toLowerCase();
+  const role=document.getElementById('us-ro').value;
+  renderUsers(_users.filter(u=>(!q||u.un.toLowerCase().includes(q)||u.em.toLowerCase().includes(q))&&(!role||u.role===role)));
+}
+
+const rC={admin:'bg-pr',moderator:'bg-bl',user:'bg-gy'};
+function renderUsers(list) {
+  const tb=document.getElementById('us-tbody');
+  if(!list.length){tb.innerHTML='<tr><td colspan="9" class="lrow">No users found</td></tr>';return;}
+  tb.innerHTML=list.map(u=>`<tr>
+    <td class="muted mono">${u.id}</td>
+    <td><div style="display:flex;align-items:center;gap:7px"><div style="width:24px;height:24px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700">${(u.un||'U')[0].toUpperCase()}</div><strong>${esc(u.un)}</strong></div></td>
+    <td class="muted mono" style="font-size:11px">${esc(u.em)}</td>
+    <td><span class="badge ${rC[u.role]||'bg-gy'}">${u.role}</span></td>
+    <td>${esc(u.country||'—')}</td>
+    <td>${u.active?'<span class="badge bg-gr">Active</span>':'<span class="badge bg-rd">Inactive</span>'}</td>
+    <td class="muted">${fmtD(u.joined)}</td>
+    <td class="muted">${u.last?fmtD(u.last):'Never'}</td>
+    <td>
+      ${u.active&&u.role!=='admin'?`<button class="btn bdn bxs" onclick="setActive(${u.id},0,this)">Deactivate</button>`:''}
+      ${!u.active?`<button class="btn bsu bxs" onclick="setActive(${u.id},1,this)">Activate</button>`:''}
+    </td></tr>`).join('');
+}
+
+function setActive(id, val, btn) {
+  if(val===0&&!confirm('Deactivate this user?')) return;
+  if(btn) btn.disabled=true;
+  const db=getOrInit(); const u=db.users.find(x=>x.id===id); if(!u) return;
+  u.active=val;
+  audit(db,SESSION.id,val?'activate_user':'deactivate_user','user',u.un); saveDB(db);
+  toast(val?'User activated':'User deactivated'); loadUsers();
+}
+
+function addUser() {
+  const un=document.getElementById('u-un').value.trim();
+  const em=document.getElementById('u-em').value.trim().toLowerCase();
+  const pw=document.getElementById('u-pw').value;
+  if(!un||!em||!pw){toast('Username, email and password required','error');return;}
+  if(pw.length<6){toast('Password must be at least 6 characters','error');return;}
+  const db=getOrInit();
+  if(db.users.find(u=>u.un===un)){toast('Username taken','error');return;}
+  if(db.users.find(u=>u.em===em)){toast('Email already registered','error');return;}
+  const id=nid(db,'u');
+  db.users.push({id,un,em,ph:hashPw(pw),fn:document.getElementById('u-fn').value,role:document.getElementById('u-rl').value,country:document.getElementById('u-co').value,bio:'',active:1,joined:new Date().toISOString(),last:null});
+  audit(db,SESSION.id,'create_user','user',un); saveDB(db);
+  toast('User created ✓'); closeM('m-user');
+  ['u-un','u-fn','u-em','u-pw','u-co'].forEach(i=>document.getElementById(i).value='');
+  loadUsers();
+}
+
+/* ═══════════════════════════════════════
+   AUDIT
+═══════════════════════════════════════ */
+function loadAudit() {
+  const db=getOrInit();
+  _audit=db.al.map(a=>({...a,un:(db.users.find(u=>u.id===a.uid)||{}).un||'—'}));
+  renderAudit(_audit);
+}
+
+function filterAudit() {
+  const q=(document.getElementById('au-q').value||'').toLowerCase();
+  renderAudit(_audit.filter(a=>!q||(a.action||'').includes(q)||(a.detail||'').toLowerCase().includes(q)||(a.un||'').includes(q)));
+}
+
+function renderAudit(list) {
+  const tb=document.getElementById('au-tbody');
+  if(!list.length){tb.innerHTML='<tr><td colspan="6" class="lrow">No audit entries</td></tr>';return;}
+  tb.innerHTML=list.map(a=>`<tr>
+    <td class="muted mono">${a.id}</td>
+    <td>${esc(a.un)}</td>
+    <td><span class="badge bg-bl">${esc(a.action)}</span></td>
+    <td>${esc(a.target||'—')}</td>
+    <td class="trunc muted">${esc(a.detail||'—')}</td>
+    <td class="muted">${fmtD(a.ts)}</td></tr>`).join('');
+}
+
+function clearAudit() {
+  if(!confirm('Clear entire audit log?')) return;
+  const db=getOrInit(); db.al=[]; db._s.al=0; saveDB(db);
+  toast('Audit log cleared'); loadAudit();
+}
+
+/* ═══════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════ */
+function loadSettings() {
+  const db=getOrInit(); const u=db.users.find(x=>x.id===SESSION.id); if(!u) return;
+  document.getElementById('s-nm').value=u.fn||'';
+  document.getElementById('s-em').value=u.em||'';
+  document.getElementById('s-bi').value=u.bio||'';
+  document.getElementById('s-co').value=u.country||'';
+}
+
+function saveProfile() {
+  const db=getOrInit(); const u=db.users.find(x=>x.id===SESSION.id); if(!u) return;
+  const newEm=document.getElementById('s-em').value.trim().toLowerCase();
+  if(newEm!==u.em&&db.users.find(x=>x.em===newEm&&x.id!==u.id)){toast('Email already taken','error');return;}
+  u.fn=document.getElementById('s-nm').value; u.em=newEm;
+  u.bio=document.getElementById('s-bi').value; u.country=document.getElementById('s-co').value;
+  audit(db,SESSION.id,'update_profile','user',u.un); saveDB(db);
+  SESSION.fn=u.fn;
+  document.getElementById('sid-name').textContent=u.fn||u.un;
+  document.getElementById('sid-av').textContent=(u.fn||u.un)[0].toUpperCase();
+  toast('Profile saved ✓');
+}
+
+function changePw() {
+  const cur=document.getElementById('s-pc').value;
+  const nw=document.getElementById('s-pn').value;
+  const cf=document.getElementById('s-pf').value;
+  if(!cur||!nw||!cf){toast('All password fields required','error');return;}
+  if(nw.length<6){toast('New password min 6 characters','error');return;}
+  if(nw!==cf){toast('Passwords do not match','error');return;}
+  const db=getOrInit(); const u=db.users.find(x=>x.id===SESSION.id);
+  if(!u||u.ph!==hashPw(cur)){toast('Current password incorrect','error');return;}
+  u.ph=hashPw(nw); audit(db,SESSION.id,'change_password','user',u.un); saveDB(db);
+  ['s-pc','s-pn','s-pf'].forEach(i=>document.getElementById(i).value='');
+  toast('Password changed ✓');
+}
+
+function resetData() {
+  if(!confirm('⚠️ Reset ALL data to factory defaults?')) return;
+  if(!confirm('This cannot be undone. Confirm?')) return;
+  localStorage.removeItem(DB_KEY); seedDB();
+  toast('Data reset to defaults'); loadDashboard();
+}
+
+/* ═══════════════════════════════════════
+   UI HELPERS
+═══════════════════════════════════════ */
+function openM(id) { document.getElementById(id)?.classList.add('open'); }
+function closeM(id) { document.getElementById(id)?.classList.remove('open'); }
+document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+function toast(msg, type='success') {
+  const c=document.getElementById('tcon');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${type==='success'?'✓':'✕'}</span>${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>t.classList.add('show'),10);
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300);},3500);
+}
+
+function fmtD(s) {
+  if(!s) return '—';
+  return new Date(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function esc(s) {
+  if(s===null||s===undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ═══════════════════════════════════════
+   BOOT
+═══════════════════════════════════════ */
+window.addEventListener('load', () => {
+  getOrInit(); // ensure DB exists
+  if (tryRestore()) {
+    document.getElementById('pg-login').style.display = 'none';
+    document.getElementById('pg-app').style.display = 'block';
+    showPage('dashboard');
+  }
+});
+</script>
+</body>
+</html>
